@@ -1,0 +1,15 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Vico pricing</title><link rel="stylesheet" href="/style.css"></head><body>
+<header><div class="brand">VICO<span> • INTERNET MESSAGING</span></div><nav><a href="/">Home</a><a href="/register.html">Create account</a><a href="/login.html">Log in</a></nav></header>
+<div class="dashboard"><p class="eyebrow">PRICING</p><h1 style="font-size:40px">Price per OTP / message, by country</h1>
+<p class="subtle">Free trial: 10 messages a day for 10 days, to your own registered device. After that you pay per message from your wallet (topped up in ₦ via Paystack).</p>
+<label class="field">Search country<input id="q" placeholder="e.g. Ghana"></label>
+<div id="fb" class="subtle"></div><div id="list" class="panel"></div></div>
+<script>
+let data;
+function draw(){const q=document.getElementById('q').value.toLowerCase();const el=document.getElementById('list');el.textContent='';
+const rows=data.countries.filter(c=>c.name.toLowerCase().includes(q)||c.code.toLowerCase()===q);
+if(!rows.length){el.textContent='No listed price. Countries not listed use the default price above.';return;}
+rows.forEach(c=>{const d=document.createElement('div');d.style.cssText='display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #263b5c';const a=document.createElement('span');a.textContent=c.name+' ('+c.code+')';const b=document.createElement('b');b.textContent='$'+c.usd+'  ≈ ₦'+c.ngn;d.append(a,b);el.appendChild(d);});}
+fetch('/api/pricing').then(r=>r.json()).then(d=>{data=d;document.getElementById('fb').textContent='Default price for countries not listed: $'+d.fallbackUsd+' ≈ ₦'+d.fallbackNgn+' per message. Naira shown at ₦'+d.usdToNgn+' per $1.';draw();});
+document.getElementById('q').oninput=()=>data&&draw();
+</script></body></html>

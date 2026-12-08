@@ -1,0 +1,20 @@
+{
+  "name": "vico-internet-messaging",
+  "version": "1.2.0",
+  "private": true,
+  "description": "Vico Internet Messaging: browser-notification OTP and messaging with per-country pricing.",
+  "main": "server.js",
+  "engines": { "node": ">=18" },
+  "scripts": {
+    "start": "node server.js",
+    "vapid": "node generate-vapid.js",
+    "import-rates": "node import-rates.js"
+  },
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "dotenv": "^16.4.5",
+    "express": "^4.21.2",
+    "express-session": "^1.18.1",
+    "web-push": "^3.6.7"
+  }
+}

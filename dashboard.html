@@ -1,0 +1,41 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Vico dashboard</title><link rel="stylesheet" href="/style.css"></head><body>
+<div class="dashboard"><div class="row"><div><p class="eyebrow">VICO CUSTOMER PORTAL</p><h1 style="font-size:38px">Messaging dashboard</h1></div><div><a class="btn secondary" href="/pricing.html">Pricing</a> <button class="btn secondary" id="logout">Log out</button></div></div>
+<div id="msg" class="msg">Loading your account…</div>
+<div class="dashgrid"><div class="stat">Trial days remaining<strong id="days">—</strong></div><div class="stat">Free messages left today<strong id="free">—</strong></div><div class="stat">Wallet balance (₦)<strong id="wallet">—</strong></div></div>
+
+<section class="panel" style="margin-top:18px"><h2>1. Enable notifications on this browser</h2><p class="subtle">Use a supported browser and allow notifications. The first browser you enable becomes your free-trial device.</p><button class="btn" id="enable">Enable browser notifications</button><p id="pushstate" class="subtle"></p></section>
+
+<section class="panel" style="margin-top:18px"><h2>2. Test OTP and notification</h2><label class="field">Title<input id="title" value="Welcome to Vico"></label><label class="field">Message<textarea id="body">Your Vico Internet Messaging service is working.</textarea></label><button class="btn" id="send">Send test notification</button></section>
+
+<section class="panel" style="margin-top:18px"><h2>3. Add wallet funds</h2><p class="subtle">Free trial: 10 messages/day for 10 days, to your own device only. After that, each message is charged from your wallet at the country price (see Pricing).</p><label class="field">Amount in ₦ (min 100)<input id="amount" type="number" min="100" value="1000"></label><button class="btn" id="topup">Pay with Paystack</button></section>
+
+<section class="panel" style="margin-top:18px"><h2>4. Connect your website</h2>
+<p>Project ID (public)</p><div id="project" class="code">—</div>
+<p>Private API key (server only — never put in website JavaScript)</p><div id="api" class="code">—</div><button class="btn secondary" id="regen">Regenerate API key</button>
+<p style="margin-top:18px"><b>A. Website (browser side)</b> — host a file <code>/vico-sw.js</code> on your site containing this one line:</p><pre class="code" id="sw1"></pre>
+<p>Then add this and call it from a button click. Save the returned <code>subscriptionId</code> against your user:</p><pre class="code" id="sdk1"></pre>
+<p><b>B. Your server (Node.js)</b> — request the OTP, then verify it:</p><pre class="code" id="srv1"></pre>
+<p class="subtle">Optional fields: <code>country</code> (2-letter code of the recipient, for pricing), <code>brand</code> (name shown in the notification), <code>purpose</code>. Codes last 5 minutes, allow 5 wrong attempts, and work once.</p></section>
+
+<section class="panel" style="margin-top:18px"><h2>Recent messages</h2><div id="recent" class="subtle">None yet.</div></section></div>
+<script>
+let account;
+const $=id=>document.getElementById(id);
+function snippets(){const b=account.baseUrl||location.origin;
+$('sw1').textContent='importScripts("'+b+'/sw.js");';
+$('sdk1').textContent='<script src="'+b+'/sdk.js"><\/script>\nasync function enableAlerts(){\n  const r = await Vico.subscribe({ projectId: "'+account.user.projectId+'" });\n  // send r.subscriptionId to your backend and store it with the user\n}';
+$('srv1').textContent='const VICO = "'+b+'";\nconst H = { "Content-Type":"application/json", "X-Vico-API-Key": process.env.VICO_API_KEY };\n\n// 1) send code\nconst a = await fetch(VICO+"/api/otp/request",{method:"POST",headers:H,\n  body:JSON.stringify({ subscriptionId, purpose:"sign-in", brand:"YourSite", country:"NG" })}).then(r=>r.json());\n// a.requestId -> keep it for step 2\n\n// 2) verify what the user typed\nconst v = await fetch(VICO+"/api/otp/verify",{method:"POST",headers:H,\n  body:JSON.stringify({ requestId: a.requestId, code: userCode })}).then(r=>r.json());\nif (v.verified) { /* log the user in */ }';}
+async function load(){let r=await fetch('/api/me');if(!r.ok){location.href='/login.html';return}account=await r.json();
+$('days').textContent=account.trial.daysRemaining;$('free').textContent=account.trial.freeRemainingToday;$('wallet').textContent=account.user.wallet;$('project').textContent=account.user.projectId;$('api').textContent=account.user.apiKey;
+$('msg').textContent='Signed in as '+account.user.email+(account.pushEnabled?' • Push configured':' • Add VAPID keys on the server')+(account.paymentsEnabled?' • Payments on':' • Payments not configured');
+snippets();
+const box=$('recent');if(account.recent.length){box.textContent='';account.recent.forEach(m=>{const d=document.createElement('div');d.textContent=new Date(m.sentAt).toLocaleString()+' — '+m.title+' ('+(m.country||'')+') — '+(m.charged?'₦'+m.cost:'free');box.appendChild(d);});}}
+function decode(s){let p='='.repeat((4-s.length%4)%4),b=(s+p).replace(/-/g,'+').replace(/_/g,'/');let raw=atob(b),out=new Uint8Array(raw.length);for(let i=0;i<raw.length;i++)out[i]=raw.charCodeAt(i);return out;}
+async function enable(){try{if(!('serviceWorker'in navigator)||!('PushManager'in window))throw Error('This browser does not support web push.');let c=await fetch('/api/config').then(r=>r.json());if(!c.pushEnabled)throw Error('Server push is not configured (VAPID keys).');let p=await Notification.requestPermission();if(p!=='granted')throw Error('Notification permission was not granted.');let reg=await navigator.serviceWorker.register('/sw.js');await navigator.serviceWorker.ready;let sub=await reg.pushManager.getSubscription()||await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:decode(c.vapidPublicKey)});let r=await fetch('/api/push/subscribe',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({projectId:account.user.projectId,subscription:sub})});let d=await r.json();if(!r.ok)throw Error(d.error);$('pushstate').textContent='Subscribed. Subscription ID: '+d.subscriptionId+(d.trialDevice?' (free-trial device)':'');}catch(e){$('pushstate').textContent=e.message;}}
+$('enable').onclick=enable;
+$('send').onclick=async()=>{let r=await fetch('/api/test-send',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({title:$('title').value,body:$('body').value})});let d=await r.json();await load();$('msg').textContent=r.ok?'Notification sent. '+(d.charged?'Charged from wallet.':'Free trial message used.'):(d.error||'Send failed');};
+$('topup').onclick=async()=>{let r=await fetch('/api/wallet/topup',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({amount:$('amount').value})});let d=await r.json();if(r.ok)location.href=d.url;else $('msg').textContent=d.error;};
+$('regen').onclick=async()=>{if(!confirm('This stops the old key working immediately. Continue?'))return;await fetch('/api/key/regenerate',{method:'POST'});load();};
+$('logout').onclick=async()=>{await fetch('/api/logout',{method:'POST'});location.href='/';};
+(async()=>{const ref=new URLSearchParams(location.search).get('reference');if(ref){const r=await fetch('/api/wallet/verify?reference='+encodeURIComponent(ref));const d=await r.json();history.replaceState({},'','/dashboard.html');await load();$('msg').textContent=r.ok?'Payment confirmed. Wallet updated.':(d.error||'Could not confirm payment yet.');}else load();})();
+</script></body></html>

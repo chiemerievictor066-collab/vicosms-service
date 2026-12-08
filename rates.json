@@ -1,0 +1,11 @@
+{
+  "note": "infobipUsd = Infobip's per-SMS price in USD for that country. Vico's price is computed automatically (Infobip minus DISCOUNT_PERCENT). Leave null until you fill it in; empty countries use FALLBACK_PRICE_USD. Fill in bulk with: npm run import-rates yourfile.csv",
+  "countries": {
+    "NG": { "name": "Nigeria", "infobipUsd": null },
+    "GH": { "name": "Ghana", "infobipUsd": null },
+    "KE": { "name": "Kenya", "infobipUsd": null },
+    "ZA": { "name": "South Africa", "infobipUsd": null },
+    "GB": { "name": "United Kingdom", "infobipUsd": null },
+    "US": { "name": "United States", "infobipUsd": null }
+  }
+}
