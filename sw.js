@@ -4,8 +4,8 @@ self.addEventListener("push", event => {
   event.waitUntil(self.registration.showNotification(data.title || "Vico message", {
     body: data.body || "",
     data: { url: data.url || "/" },
-    icon: data.icon || "/icon.svg",
-    badge: data.icon || "/icon.svg",
+    icon: data.icon || "/icons/icon-192.png",
+    badge: data.icon || "/icons/icon-192.png",
     tag: data.tag || undefined,
     renotify: Boolean(data.tag && data.renotify)
   }));

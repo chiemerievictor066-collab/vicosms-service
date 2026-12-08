@@ -1,4 +1,4 @@
-# Vico Internet Messaging v1.2
+# Vico SMS v1.2
 
 OTP codes and messages delivered as **browser / web-app push notifications**. This is NOT phone-number SMS: the recipient's browser must have subscribed first.
 

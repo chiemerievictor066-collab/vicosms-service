@@ -178,7 +178,7 @@ async function chargeAndPush(user, sub, payload, country, ttl) {
     return { ok: false, status: 502, error: "The browser could not receive this notification. It may have unsubscribed or be offline.", detail: err.statusCode || "delivery_failed" };
   }
 }
-const iconUrl = BASE_URL + "/icon.svg";
+const iconUrl = BASE_URL + "/icons/icon-192.png";
 const logMessage = (user, sub, title, body, usage, country) =>
   db.messages.push({ id: uid(), userId: user.id, subscriptionId: sub.id, title, body, country: priceFor(country).country, cost: usage.cost, sentAt: new Date().toISOString(), charged: usage.charged });
 

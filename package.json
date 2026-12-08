@@ -1,8 +1,8 @@
 {
-  "name": "vico-internet-messaging",
+  "name": "vico-sms",
   "version": "1.2.0",
   "private": true,
-  "description": "Vico Internet Messaging: browser-notification OTP and messaging with per-country pricing.",
+  "description": "Vico SMS: browser-notification OTP and messaging with per-country pricing.",
   "main": "server.js",
   "engines": { "node": ">=18" },
   "scripts": {
