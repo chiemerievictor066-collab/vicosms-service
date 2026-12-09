@@ -6,18 +6,18 @@
 const { Pool, types } = require("pg");
 
 types.setTypeParser(1700, v => parseFloat(v)); // NUMERIC -> number
-types.setTypeParser(20, v => parseInt(v, 10)); // BIGINT -> number
+types.setTypeParser(20, v => parseInt(v, 10));  // BIGINT -> number
 
 const raw = process.env.DATABASE_URL;
 
 if (!raw) {
   console.error(
-    "\nDATABASE_URL is not set. Add your PostgreSQL connection string in Render Environment.\n"
+    "\nDATABASE_URL is not set. Add your Neon connection string as DATABASE_URL (it starts with postgresql://).\n"
   );
   process.exit(1);
 }
 
-// Extract the connection string, ignoring quotes, spaces and prefixes.
+// Extract the PostgreSQL URL, ignoring surrounding quotes and spaces.
 const m = String(raw).match(/postgres(?:ql)?:\/\/[^\s'"]+/i);
 
 if (!m) {
@@ -41,21 +41,16 @@ try {
 // Detect Neon.
 const isNeon = /\.neon\.tech$/i.test(parsed.hostname);
 
-// Detect SSL requested in the connection URL.
 const sslInUrl =
   /(?:^|[?&])sslmode=(require|verify-full|verify-ca|prefer)/i.test(
     parsed.search
   );
 
-// Read optional PGSSL setting.
+// Neon always requires SSL.
 const pgSslSetting = String(process.env.PGSSL || "")
   .trim()
   .toLowerCase();
 
-// IMPORTANT:
-// Neon always requires SSL.
-// PGSSL=false cannot disable SSL for Neon.
-// Other PostgreSQL servers can use PGSSL=true or PGSSL=false.
 const wantSsl = isNeon
   ? true
   : pgSslSetting === "true"
@@ -64,17 +59,16 @@ const wantSsl = isNeon
       ? false
       : sslInUrl || /\.render\.com$/i.test(parsed.hostname);
 
-// Only display safe connection information.
-// Never print the database password or full connection string.
+// Display safe database information only.
 console.log(
   "Database host: " +
-  parsed.hostname +
-  ":" +
-  (parsed.port || 5432) +
-  " | db: " +
-  parsed.pathname.slice(1) +
-  " | ssl: " +
-  wantSsl
+    parsed.hostname +
+    ":" +
+    (parsed.port || 5432) +
+    " | db: " +
+    parsed.pathname.slice(1) +
+    " | ssl: " +
+    wantSsl
 );
 
 // PostgreSQL connection pool.
@@ -101,8 +95,10 @@ pool.on("error", err => {
 
 const q = (text, params) => pool.query(text, params);
 
-// Create the Vico SMS database tables.
+// Create and update the Vico SMS database tables.
 async function init() {
+
+  // Users table.
   await q(`CREATE TABLE IF NOT EXISTS users (
     id TEXT PRIMARY KEY,
     email TEXT UNIQUE NOT NULL,
@@ -116,6 +112,15 @@ async function init() {
     trial_subscription_id TEXT
   )`);
 
+  // IMPORTANT:
+  // Upgrade an older users table.
+  // CREATE TABLE IF NOT EXISTS does not add missing columns.
+  await q(`
+    ALTER TABLE users
+    ADD COLUMN IF NOT EXISTS password_hash TEXT
+  `);
+
+  // Subscriptions table.
   await q(`CREATE TABLE IF NOT EXISTS subscriptions (
     id TEXT PRIMARY KEY,
     project_id TEXT NOT NULL,
@@ -125,6 +130,7 @@ async function init() {
     UNIQUE (project_id, endpoint)
   )`);
 
+  // Messages table.
   await q(`CREATE TABLE IF NOT EXISTS messages (
     id TEXT PRIMARY KEY,
     user_id TEXT NOT NULL,
@@ -142,6 +148,7 @@ async function init() {
     ON messages (user_id, sent_at DESC)
   `);
 
+  // OTP requests table.
   await q(`CREATE TABLE IF NOT EXISTS otp_requests (
     id TEXT PRIMARY KEY,
     user_id TEXT NOT NULL,
@@ -166,6 +173,7 @@ async function init() {
     ON otp_requests (user_id, created_at DESC)
   `);
 
+  // Payments table.
   await q(`CREATE TABLE IF NOT EXISTS payments (
     reference TEXT PRIMARY KEY,
     user_id TEXT NOT NULL,
