@@ -1,5 +1,4 @@
 require("dotenv").config();
-
 const express = require("express");
 const session = require("express-session");
 const PgSession = require("connect-pg-simple")(session);
@@ -12,7 +11,6 @@ const { pool, q, init } = require("./db");
 
 const app = express();
 
-app.disable("x-powered-by");
 app.set("trust proxy", 1);
 
 const PORT = Number(process.env.PORT || 3000);
@@ -25,8 +23,7 @@ const BASE_URL = (
     : `http://localhost:${PORT}`)
 ).replace(/\/$/, "");
 
-const SITE_DIR = path.resolve(__dirname);
-const RATES_FILE = path.join(SITE_DIR, "rates.json");
+const RATES_FILE = path.join(__dirname, "rates.json");
 
 // ---------- Pricing settings ----------
 
@@ -44,19 +41,13 @@ const FREE_ACCOUNTS = String(process.env.FREE_ACCOUNTS || "")
 
 const round4 = n => Math.round(n * 1e4) / 1e4;
 
-// ---------- Rates ----------
-
 let rates = { countries: {} };
 
 function loadRates() {
   try {
     rates = JSON.parse(fs.readFileSync(RATES_FILE, "utf8"));
-
-    if (!rates.countries) {
-      rates.countries = {};
-    }
-  } catch (error) {
-    console.error("Could not load rates.json:", error.message);
+    if (!rates.countries) rates.countries = {};
+  } catch {
     rates = { countries: {} };
   }
 }
@@ -82,10 +73,7 @@ function vicoUsd(entry) {
     round4(entry.infobipUsd * DISCOUNT_PERCENT / 100)
   );
 
-  return Math.max(
-    0.0001,
-    round4(entry.infobipUsd - cut)
-  );
+  return Math.max(0.0001, round4(entry.infobipUsd - cut));
 }
 
 function priceFor(country) {
@@ -109,7 +97,7 @@ function priceFor(country) {
   };
 }
 
-// ---------- Web push ----------
+// ---------- VAPID configuration ----------
 
 const publicKey = process.env.VAPID_PUBLIC_KEY || "";
 const privateKey = process.env.VAPID_PRIVATE_KEY || "";
@@ -126,7 +114,7 @@ if (hasPushKeys) {
 
 // ---------- Helpers ----------
 
-const wrap = fn => (req, res, next) => {
+const wrap = fn => (req, res, next) =>
   Promise.resolve(fn(req, res, next)).catch(err => {
     console.error(req.method, req.path, err);
 
@@ -136,7 +124,6 @@ const wrap = fn => (req, res, next) => {
       });
     }
   });
-};
 
 const mapUser = r => r && ({
   id: r.id,
@@ -158,23 +145,21 @@ const mapSub = r => r && ({
   subscription: r.subscription
 });
 
-const getUserBy = async (col, val) => {
-  const result = await q(
-    `SELECT * FROM users WHERE ${col} = $1`,
-    [val]
+const getUserBy = async (col, val) =>
+  mapUser(
+    (await q(`SELECT * FROM users WHERE ${col} = $1`, [val]))
+      .rows[0]
   );
 
-  return mapUser(result.rows[0]);
-};
-
-const getSub = async (id, projectId) => {
-  const result = await q(
-    "SELECT * FROM subscriptions WHERE id = $1 AND project_id = $2",
-    [String(id || ""), projectId]
+const getSub = async (id, projectId) =>
+  mapSub(
+    (
+      await q(
+        "SELECT * FROM subscriptions WHERE id = $1 AND project_id = $2",
+        [String(id || ""), projectId]
+      )
+    ).rows[0]
   );
-
-  return mapSub(result.rows[0]);
-};
 
 const dayMs = 24 * 60 * 60 * 1000;
 const trialDays = 10;
@@ -185,18 +170,17 @@ const uid = () => crypto.randomBytes(16).toString("hex");
 const secret = () =>
   "vico_" + crypto.randomBytes(32).toString("hex");
 
-const todayKey = () =>
-  new Date().toISOString().slice(0, 10);
+const todayKey = () => new Date().toISOString().slice(0, 10);
 
-const cleanEmail = value =>
-  String(value || "").trim().toLowerCase();
+const cleanEmail = v =>
+  String(v || "").trim().toLowerCase();
 
-const safeUser = user => ({
-  id: user.id,
-  email: user.email,
-  projectId: user.projectId,
-  wallet: round4(user.wallet || 0),
-  createdAt: user.createdAt
+const safeUser = u => ({
+  id: u.id,
+  email: u.email,
+  projectId: u.projectId,
+  wallet: round4(u.wallet || 0),
+  createdAt: u.createdAt
 });
 
 function trialStatus(user) {
@@ -210,9 +194,7 @@ function trialStatus(user) {
   const active = daysPassed < trialDays;
 
   const usedToday =
-    user.dailyDate === todayKey()
-      ? user.dailyCount
-      : 0;
+    user.dailyDate === todayKey() ? user.dailyCount : 0;
 
   return {
     active,
@@ -225,67 +207,47 @@ function trialStatus(user) {
 
 // ---------- Middleware ----------
 
-app.use((req, res, next) => {
-  res.setHeader("X-Content-Type-Options", "nosniff");
-  res.setHeader("X-Frame-Options", "SAMEORIGIN");
-  res.setHeader(
-    "Referrer-Policy",
-    "strict-origin-when-cross-origin"
-  );
+app.use(
+  express.json({
+    limit: "1mb",
+    verify: (req, res, buf) => {
+      req.rawBody = buf;
+    }
+  })
+);
 
-  next();
-});
-
-app.use(express.json({
-  limit: "1mb",
-  verify: (req, res, buf) => {
-    req.rawBody = Buffer.from(buf);
-  }
-}));
-
-app.use(express.urlencoded({
-  extended: true
-}));
-
-if (!process.env.SESSION_SECRET) {
-  console.warn(
-    "WARNING: SESSION_SECRET is not set. Add a strong SESSION_SECRET in Render."
-  );
-}
-
-app.use(session({
-  store: new PgSession({
-    pool,
-    tableName: "session",
-    createTableIfMissing: true
-  }),
-
-  secret: process.env.SESSION_SECRET || "change-this-development-secret",
-
-  resave: false,
-  saveUninitialized: false,
-
-  cookie: {
-    httpOnly: true,
-    sameSite: "lax",
-    secure: process.env.NODE_ENV === "production",
-    maxAge: 7 * 24 * 60 * 60 * 1000
-  }
-}));
-
-// ---------- Browser-facing CORS ----------
+app.use(express.urlencoded({ extended: true }));
 
 app.use(
-  [
-    "/api/push/subscribe",
-    "/api/config",
-    "/api/pricing"
-  ],
+  session({
+    store: new PgSession({
+      pool,
+      tableName: "session",
+      createTableIfMissing: true
+    }),
+    secret:
+      process.env.SESSION_SECRET ||
+      "change-this-development-secret",
+    resave: false,
+    saveUninitialized: false,
+    cookie: {
+      httpOnly: true,
+      sameSite: "lax",
+      secure: process.env.NODE_ENV === "production",
+      maxAge: 7 * 24 * 60 * 60 * 1000
+    }
+  })
+);
+
+// ---------- Cross-origin browser endpoints ----------
+
+app.use(
+  ["/api/push/subscribe", "/api/config", "/api/pricing"],
   (req, res, next) => {
     res.set({
       "Access-Control-Allow-Origin": "*",
-      "Access-Control-Allow-Headers": "Content-Type, x-vico-api-key",
-      "Access-Control-Allow-Methods": "GET, POST, OPTIONS"
+      "Access-Control-Allow-Headers": "Content-Type",
+      "Access-Control-Allow-Methods": "GET,POST,OPTIONS"
     });
 
     if (req.method === "OPTIONS") {
@@ -296,13 +258,12 @@ app.use(
   }
 );
 
-// ---------- Static website files ----------
-// IMPORTANT:
-// Website files are served from the SAME folder as server.js.
-// This server does not require a folder named "public".
-// Keep server files, database files and secrets private.
+// ---------- Secure website file serving ----------
 
-const PRIVATE_FILES = new Set([
+// Website files are served from the same folder as server.js.
+// There is no dependency on a folder named "public".
+
+const PRIVATE_PATHS = new Set([
   "server.js",
   "db.js",
   "rates.json",
@@ -315,52 +276,14 @@ const PRIVATE_FILES = new Set([
   ".env.production"
 ]);
 
-const PRIVATE_DIRECTORIES = new Set([
-  "node_modules",
-  ".git",
-  ".github",
-  "data",
-  "database",
-  "backups"
-]);
-
-const ALLOWED_SITE_EXTENSIONS = new Set([
-  ".html",
-  ".css",
-  ".js",
-  ".png",
-  ".jpg",
-  ".jpeg",
-  ".gif",
-  ".svg",
-  ".webp",
-  ".ico",
-  ".woff",
-  ".woff2",
-  ".ttf",
-  ".otf",
-  ".mp4",
-  ".webm",
-  ".mp3"
-]);
-
 app.use((req, res, next) => {
-  if (req.method !== "GET" && req.method !== "HEAD") {
-    return next();
-  }
-
   let requestedPath;
 
   try {
-    requestedPath = decodeURIComponent(
-      req.path.replace(/^\/+/, "")
-    );
+    requestedPath = decodeURIComponent(req.path)
+      .replace(/^\/+/, "");
   } catch {
     return res.status(400).send("Invalid file path.");
-  }
-
-  if (!requestedPath) {
-    return next();
   }
 
   const parts = requestedPath.split("/").filter(Boolean);
@@ -369,55 +292,24 @@ app.use((req, res, next) => {
 
   if (
     parts.some(part =>
-      PRIVATE_DIRECTORIES.has(part.toLowerCase())
+      ["data", "node_modules", ".git", ".github"].includes(part)
     ) ||
-    PRIVATE_FILES.has(filename.toLowerCase()) ||
-    filename.toLowerCase().startsWith(".env")
+    PRIVATE_PATHS.has(filename) ||
+    filename.startsWith(".env")
   ) {
     return res.sendStatus(404);
   }
 
-  const fullPath = path.resolve(SITE_DIR, requestedPath);
-
-  if (
-    fullPath !== SITE_DIR &&
-    !fullPath.startsWith(SITE_DIR + path.sep)
-  ) {
-    return res.sendStatus(403);
-  }
-
-  const extension = path.extname(filename).toLowerCase();
-
-  if (!ALLOWED_SITE_EXTENSIONS.has(extension)) {
-    return next();
-  }
-
-  res.sendFile(fullPath, {
-    dotfiles: "deny"
-  }, error => {
-    if (error && !res.headersSent) {
-      if (error.code === "ENOENT") {
-        return next();
-      }
-
-      next(error);
-    }
-  });
+  next();
 });
 
-// ---------- Homepage ----------
-
-app.get("/", (req, res) => {
-  const homepage = path.join(SITE_DIR, "index.html");
-
-  if (!fs.existsSync(homepage)) {
-    return res.status(503).send(
-      "Vico SMS homepage is missing. Place index.html in the same folder as server.js."
-    );
-  }
-
-  res.sendFile(homepage);
-});
+app.use(
+  express.static(__dirname, {
+    index: false,
+    dotfiles: "deny",
+    fallthrough: true
+  })
+);
 
 // ---------- Rate limiting ----------
 
@@ -429,7 +321,7 @@ function limit(name, max, windowMs) {
     const now = Date.now();
 
     const arr = (hits.get(key) || [])
-      .filter(time => now - time < windowMs);
+      .filter(t => now - t < windowMs);
 
     if (arr.length >= max) {
       return res.status(429).json({
@@ -457,12 +349,12 @@ setInterval(() => {
   }
 }, 600000).unref();
 
-// ---------- Authentication ----------
+// ---------- Authentication middleware ----------
 
 const requireLogin = wrap(async (req, res, next) => {
-  const user = req.session.userId
-    ? await getUserBy("id", req.session.userId)
-    : null;
+  const user =
+    req.session.userId &&
+    await getUserBy("id", req.session.userId);
 
   if (!user) {
     return res.status(401).json({
@@ -509,7 +401,7 @@ async function charge(user, subscriptionId, country) {
     trial.active &&
     user.trialSubscriptionId === subscriptionId
   ) {
-    const result = await q(
+    const r = await q(
       `UPDATE users
        SET daily_count = CASE
          WHEN daily_date = $1 THEN daily_count + 1
@@ -527,7 +419,7 @@ async function charge(user, subscriptionId, country) {
       [todayKey(), user.id, freePerDay]
     );
 
-    if (result.rowCount) {
+    if (r.rowCount) {
       return {
         ok: true,
         charged: false,
@@ -538,7 +430,7 @@ async function charge(user, subscriptionId, country) {
 
   const price = priceFor(country);
 
-  const walletResult = await q(
+  const w = await q(
     `UPDATE users
      SET wallet = wallet - $1
      WHERE id = $2 AND wallet >= $1
@@ -546,8 +438,8 @@ async function charge(user, subscriptionId, country) {
     [price.ngn, user.id]
   );
 
-  if (walletResult.rowCount) {
-    user.wallet = Number(walletResult.rows[0].wallet);
+  if (w.rowCount) {
+    user.wallet = Number(w.rows[0].wallet);
 
     return {
       ok: true,
@@ -563,7 +455,7 @@ async function charge(user, subscriptionId, country) {
       "Your free trial has ended. Add wallet funds to keep sending.";
   } else if (user.trialSubscriptionId !== subscriptionId) {
     error =
-      "Free trial messages only go to the first browser registered on your account. Add wallet funds to send to other devices.";
+      "Free trial messages only go to the first browser registered on the account. Add wallet funds to send to other devices.";
   } else {
     error =
       "Today's 10 free messages are used up. They reset tomorrow, or add wallet funds.";
@@ -605,22 +497,21 @@ async function dropSubscription(sub) {
   );
 }
 
-// ---------- Push delivery ----------
+// ---------- Push notification delivery ----------
 
 async function chargeAndPush(user, sub, payload, country, ttl) {
   if (!hasPushKeys) {
     return {
       ok: false,
       status: 503,
-      error: "Browser push is not configured on the server (VAPID keys missing)."
+      error:
+        "Browser push is not configured on the server (VAPID keys missing)."
     };
   }
 
   const usage = await charge(user, sub.id, country);
 
-  if (!usage.ok) {
-    return usage;
-  }
+  if (!usage.ok) return usage;
 
   try {
     await webpush.sendNotification(
@@ -646,7 +537,8 @@ async function chargeAndPush(user, sub, payload, country, ttl) {
     return {
       ok: false,
       status: 502,
-      error: "The browser could not receive this notification. It may have unsubscribed or be offline.",
+      error:
+        "The browser could not receive this notification. It may have unsubscribed or be offline.",
       detail: err.statusCode || "delivery_failed"
     };
   }
@@ -705,44 +597,46 @@ app.get("/api/pricing", (req, res) => {
   });
 });
 
-// ---------- Account information ----------
+// ---------- Accounts ----------
 
-app.get("/api/me", requireLogin, wrap(async (req, res) => {
-  const trial = trialStatus(req.user);
+app.get(
+  "/api/me",
+  requireLogin,
+  wrap(async (req, res) => {
+    const trial = trialStatus(req.user);
 
-  const rows = (
-    await q(
-      `SELECT sent_at, title, country, cost, charged
-       FROM messages
-       WHERE user_id = $1
-       ORDER BY sent_at DESC
-       LIMIT 10`,
-      [req.user.id]
-    )
-  ).rows;
+    const rows = (
+      await q(
+        `SELECT sent_at, title, country, cost, charged
+         FROM messages
+         WHERE user_id = $1
+         ORDER BY sent_at DESC
+         LIMIT 10`,
+        [req.user.id]
+      )
+    ).rows;
 
-  const recent = rows.map(message => ({
-    sentAt: new Date(message.sent_at).toISOString(),
-    title: message.title,
-    country: message.country,
-    cost: Number(message.cost),
-    charged: message.charged
-  }));
+    const recent = rows.map(message => ({
+      sentAt: new Date(message.sent_at).toISOString(),
+      title: message.title,
+      country: message.country,
+      cost: Number(message.cost),
+      charged: message.charged
+    }));
 
-  res.json({
-    user: {
-      ...safeUser(req.user),
-      apiKey: req.user.apiKey
-    },
-    trial,
-    pushEnabled: hasPushKeys,
-    paymentsEnabled: Boolean(PAYSTACK_SECRET),
-    recent,
-    baseUrl: BASE_URL
-  });
-}));
-
-// ---------- Registration ----------
+    res.json({
+      user: {
+        ...safeUser(req.user),
+        apiKey: req.user.apiKey
+      },
+      trial,
+      pushEnabled: hasPushKeys,
+      paymentsEnabled: Boolean(PAYSTACK_SECRET),
+      recent,
+      baseUrl: BASE_URL
+    });
+  })
+);
 
 app.post(
   "/api/register",
@@ -756,7 +650,8 @@ app.post(
       password.length < 8
     ) {
       return res.status(400).json({
-        error: "Enter a valid email and a password of at least 8 characters."
+        error:
+          "Enter a valid email and a password of at least 8 characters."
       });
     }
 
@@ -793,8 +688,6 @@ app.post(
   })
 );
 
-// ---------- Login ----------
-
 app.post(
   "/api/login",
   limit("login", 15, 15 * 60 * 1000),
@@ -825,22 +718,13 @@ app.post(
 );
 
 app.post("/api/logout", (req, res) => {
-  req.session.destroy(error => {
-    if (error) {
-      return res.status(500).json({
-        error: "Could not log out."
-      });
-    }
-
+  req.session.destroy(() => {
     res.clearCookie("connect.sid");
-
     res.json({
       ok: true
     });
   });
 });
-
-// ---------- API key ----------
 
 app.post(
   "/api/key/regenerate",
@@ -889,10 +773,7 @@ app.post(
   "/api/push/subscribe",
   trustedOrLimited,
   wrap(async (req, res) => {
-    const {
-      projectId,
-      subscription
-    } = req.body || {};
+    const { projectId, subscription } = req.body || {};
 
     const user = await getUserBy(
       "project_id",
@@ -907,7 +788,8 @@ app.post(
 
     if (!hasPushKeys) {
       return res.status(503).json({
-        error: "Browser push is not configured yet. Add VAPID keys to the server environment and restart."
+        error:
+          "Browser push is not configured yet. Add VAPID keys to the server environment and restart."
       });
     }
 
@@ -923,7 +805,7 @@ app.post(
       });
     }
 
-    const result = await q(
+    const r = await q(
       `INSERT INTO subscriptions
        (id, project_id, endpoint, subscription)
        VALUES ($1,$2,$3,$4)
@@ -938,7 +820,7 @@ app.post(
       ]
     );
 
-    const subId = result.rows[0].id;
+    const subId = r.rows[0].id;
 
     await q(
       `UPDATE users
@@ -947,17 +829,17 @@ app.post(
       [subId, user.id]
     );
 
-    const updatedUser = await getUserBy("id", user.id);
+    const now = await getUserBy("id", user.id);
 
     res.json({
       ok: true,
       subscriptionId: subId,
-      trialDevice: updatedUser.trialSubscriptionId === subId
+      trialDevice: now.trialSubscriptionId === subId
     });
   })
 );
 
-// ---------- Sending messages ----------
+// ---------- Sending ----------
 
 app.post(
   "/api/messages/send",
@@ -978,7 +860,8 @@ app.post(
 
     if (!sub) {
       return res.status(404).json({
-        error: "Recipient browser is not subscribed to this Vico project."
+        error:
+          "Recipient browser is not subscribed to this Vico project."
       });
     }
 
@@ -1030,7 +913,8 @@ app.post(
       ok: true,
       charged: out.usage.charged,
       cost: out.usage.cost,
-      remainingFreeToday: trialStatus(fresh).freeRemainingToday,
+      remainingFreeToday:
+        trialStatus(fresh).freeRemainingToday,
       wallet: round4(fresh.wallet)
     });
   })
@@ -1056,38 +940,37 @@ app.post(
 
     if (!sub) {
       return res.status(404).json({
-        error: "Recipient browser is not subscribed to this Vico project."
+        error:
+          "Recipient browser is not subscribed to this Vico project."
       });
     }
 
-    const counts = (
+    const c = (
       await q(
         `SELECT
-          (
-            SELECT count(*)
-            FROM otp_requests
-            WHERE subscription_id = $1
-            AND created_at > now() - interval '10 minutes'
-          ) AS sub_count,
-          (
-            SELECT count(*)
-            FROM otp_requests
-            WHERE user_id = $2
-            AND created_at > now() - interval '10 minutes'
-          ) AS project_count`,
+          (SELECT count(*)
+           FROM otp_requests
+           WHERE subscription_id = $1
+           AND created_at > now() - interval '10 minutes') AS sub_count,
+          (SELECT count(*)
+           FROM otp_requests
+           WHERE user_id = $2
+           AND created_at > now() - interval '10 minutes') AS project_count`,
         [sub.id, req.user.id]
       )
     ).rows[0];
 
-    if (Number(counts.sub_count) >= 5) {
+    if (c.sub_count >= 5) {
       return res.status(429).json({
-        error: "Too many OTP requests for this recipient. Wait 10 minutes and try again."
+        error:
+          "Too many OTP requests for this recipient. Wait 10 minutes and try again."
       });
     }
 
-    if (Number(counts.project_count) >= OTP_PROJECT_LIMIT) {
+    if (c.project_count >= OTP_PROJECT_LIMIT) {
       return res.status(429).json({
-        error: "Project OTP rate limit reached. Try again shortly."
+        error:
+          "Project OTP rate limit reached. Try again shortly."
       });
     }
 
@@ -1107,7 +990,9 @@ app.post(
 
     const payload = {
       title: `${brandName} verification code`,
-      body: `${code} is your ${brandName} ${label} code. It expires in 5 minutes. Never share it.`,
+      body:
+        `${code} is your ${brandName} ${label} code. ` +
+        "It expires in 5 minutes. Never share it.",
       url: "/",
       icon: iconUrl,
       tag: "vico-otp",
@@ -1146,7 +1031,9 @@ app.post(
         requestId,
         req.user.id,
         sub.id,
-        crypto.createHash("sha256").update(code).digest("hex"),
+        crypto.createHash("sha256")
+          .update(code)
+          .digest("hex"),
         out.usage.charged
       ]
     );
@@ -1168,7 +1055,8 @@ app.post(
       expiresInSeconds: 300,
       charged: out.usage.charged,
       cost: out.usage.cost,
-      freeRemainingToday: trialStatus(fresh).freeRemainingToday,
+      freeRemainingToday:
+        trialStatus(fresh).freeRemainingToday,
       wallet: round4(fresh.wallet)
     });
   })
@@ -1190,42 +1078,44 @@ app.post(
 
     if (!requestId || !/^\d{6}$/.test(code)) {
       return res.status(400).json({
-        error: "Provide the requestId and the 6-digit code."
+        error:
+          "Provide the requestId and the 6-digit code."
       });
     }
 
-    const record = (
+    const rec = (
       await q(
         "SELECT * FROM otp_requests WHERE id = $1 AND user_id = $2",
         [requestId, req.user.id]
       )
     ).rows[0];
 
-    if (!record) {
+    if (!rec) {
       return res.status(404).json({
-        error: "OTP request not found or too old. Request a new code."
+        error:
+          "OTP request not found or too old. Request a new code."
       });
     }
 
-    if (record.used) {
+    if (rec.used) {
       return res.status(409).json({
         error: "This OTP has already been used."
       });
     }
 
-    if (record.superseded) {
+    if (rec.superseded) {
       return res.status(410).json({
         error: "A newer code was sent. Use the latest code."
       });
     }
 
-    if (Date.now() > new Date(record.expires_at).getTime()) {
+    if (Date.now() > new Date(rec.expires_at).getTime()) {
       return res.status(410).json({
         error: "This OTP has expired. Request a new code."
       });
     }
 
-    const attempts = await q(
+    const a = await q(
       `UPDATE otp_requests
        SET attempts = attempts + 1
        WHERE id = $1 AND used = false AND attempts < 5
@@ -1233,30 +1123,28 @@ app.post(
       [requestId]
     );
 
-    if (!attempts.rowCount) {
+    if (!a.rowCount) {
       return res.status(429).json({
-        error: "Too many incorrect attempts. Request a new code."
+        error:
+          "Too many incorrect attempts. Request a new code."
       });
     }
 
-    const expected = Buffer.from(record.code_hash, "hex");
+    const expected = Buffer.from(rec.code_hash, "hex");
 
-    const actual = crypto
-      .createHash("sha256")
+    const actual = crypto.createHash("sha256")
       .update(code)
       .digest();
 
     if (!crypto.timingSafeEqual(expected, actual)) {
       return res.status(400).json({
         error: "Incorrect verification code.",
-        attemptsRemaining: Math.max(
-          0,
-          5 - attempts.rows[0].attempts
-        )
+        attemptsRemaining:
+          Math.max(0, 5 - a.rows[0].attempts)
       });
     }
 
-    const updated = await q(
+    const u = await q(
       `UPDATE otp_requests
        SET used = true, verified_at = now()
        WHERE id = $1 AND used = false
@@ -1264,7 +1152,7 @@ app.post(
       [requestId]
     );
 
-    if (!updated.rowCount) {
+    if (!u.rowCount) {
       return res.status(409).json({
         error: "This OTP has already been used."
       });
@@ -1284,16 +1172,17 @@ app.post(
   "/api/test-send",
   requireLogin,
   wrap(async (req, res) => {
-    const sub = req.user.trialSubscriptionId
-      ? await getSub(
-          req.user.trialSubscriptionId,
-          req.user.projectId
-        )
-      : null;
+    const sub =
+      req.user.trialSubscriptionId &&
+      await getSub(
+        req.user.trialSubscriptionId,
+        req.user.projectId
+      );
 
     if (!sub) {
       return res.status(400).json({
-        error: "First enable browser notifications on this device."
+        error:
+          "First enable browser notifications on this device."
       });
     }
 
@@ -1302,7 +1191,8 @@ app.post(
     ).slice(0, 80);
 
     const body = String(
-      req.body.body || "Your Vico SMS service is connected."
+      req.body.body ||
+      "Your Vico SMS service is connected."
     ).slice(0, 500);
 
     const out = await chargeAndPush(
@@ -1344,10 +1234,10 @@ app.post(
   })
 );
 
-// ---------- Paystack ----------
+// ---------- Paystack wallet top-up ----------
 
 async function paystack(method, endpoint, body) {
-  const response = await fetch(
+  const r = await fetch(
     "https://api.paystack.co" + endpoint,
     {
       method,
@@ -1359,7 +1249,7 @@ async function paystack(method, endpoint, body) {
     }
   );
 
-  return response.json();
+  return r.json();
 }
 
 async function settlePayment(reference) {
@@ -1385,28 +1275,28 @@ async function settlePayment(reference) {
     };
   }
 
-  const verification = await paystack(
+  const v = await paystack(
     "GET",
     "/transaction/verify/" + encodeURIComponent(reference)
   );
 
-  if (!verification.status || !verification.data) {
+  if (!v.status || !v.data) {
     return {
       ok: false,
       error: "Could not verify payment with Paystack."
     };
   }
 
-  if (verification.data.status !== "success") {
+  if (v.data.status !== "success") {
     return {
       ok: false,
-      error: "Payment not completed (" + verification.data.status + ")."
+      error: "Payment not completed (" + v.data.status + ")."
     };
   }
 
   if (
-    verification.data.amount !== payment.amount * 100 ||
-    verification.data.currency !== "NGN"
+    v.data.amount !== payment.amount * 100 ||
+    v.data.currency !== "NGN"
   ) {
     return {
       ok: false,
@@ -1434,15 +1324,14 @@ async function settlePayment(reference) {
   };
 }
 
-// ---------- Wallet top-up ----------
-
 app.post(
   "/api/wallet/topup",
   requireLogin,
   wrap(async (req, res) => {
     if (!PAYSTACK_SECRET) {
       return res.status(503).json({
-        error: "Payments are not configured yet (PAYSTACK_SECRET_KEY missing)."
+        error:
+          "Payments are not configured yet (PAYSTACK_SECRET_KEY missing)."
       });
     }
 
@@ -1454,16 +1343,17 @@ app.post(
       amount > 500000
     ) {
       return res.status(400).json({
-        error: "Enter an amount between ₦100 and ₦500,000."
+        error:
+          "Enter an amount between ₦100 and ₦500,000."
       });
     }
 
     const reference = "vico_" + uid();
 
-    let data;
+    let d;
 
     try {
-      data = await paystack(
+      d = await paystack(
         "POST",
         "/transaction/initialize",
         {
@@ -1480,9 +1370,10 @@ app.post(
       });
     }
 
-    if (!data.status) {
+    if (!d.status) {
       return res.status(502).json({
-        error: data.message || "Paystack could not start the payment."
+        error:
+          d.message || "Paystack could not start the payment."
       });
     }
 
@@ -1493,12 +1384,10 @@ app.post(
 
     res.json({
       ok: true,
-      url: data.data.authorization_url
+      url: d.data.authorization_url
     });
   })
 );
-
-// ---------- Wallet verification ----------
 
 app.get(
   "/api/wallet/verify",
@@ -1506,23 +1395,23 @@ app.get(
   wrap(async (req, res) => {
     const reference = String(req.query.reference || "");
 
-    const payment = (
+    const p = (
       await q(
         "SELECT 1 FROM payments WHERE reference = $1 AND user_id = $2",
         [reference, req.user.id]
       )
     ).rows[0];
 
-    if (!payment) {
+    if (!p) {
       return res.status(404).json({
         error: "Payment not found."
       });
     }
 
-    let result;
+    let r;
 
     try {
-      result = await settlePayment(reference);
+      r = await settlePayment(reference);
     } catch {
       return res.status(502).json({
         error: "Could not verify payment right now."
@@ -1531,8 +1420,8 @@ app.get(
 
     const fresh = await getUserBy("id", req.user.id);
 
-    res.status(result.ok ? 200 : 400).json({
-      ...result,
+    res.status(r.ok ? 200 : 400).json({
+      ...r,
       wallet: round4(fresh.wallet)
     });
   })
@@ -1547,12 +1436,12 @@ app.post(
       return res.sendStatus(400);
     }
 
-    const signature = crypto
+    const sig = crypto
       .createHmac("sha512", PAYSTACK_SECRET)
       .update(req.rawBody)
       .digest("hex");
 
-    if (signature !== req.get("x-paystack-signature")) {
+    if (sig !== req.get("x-paystack-signature")) {
       return res.sendStatus(401);
     }
 
@@ -1563,11 +1452,8 @@ app.post(
     ) {
       try {
         await settlePayment(req.body.data.reference);
-      } catch (error) {
-        console.error(
-          "Webhook settle failed:",
-          error.message
-        );
+      } catch (e) {
+        console.error("Webhook settle failed:", e.message);
       }
     }
 
@@ -1578,17 +1464,16 @@ app.post(
 // ---------- Admin ----------
 
 const adminOk = req =>
-  Boolean(
-    process.env.ADMIN_TOKEN &&
-    req.get("x-admin-token") === process.env.ADMIN_TOKEN
-  );
+  process.env.ADMIN_TOKEN &&
+  req.get("x-admin-token") === process.env.ADMIN_TOKEN;
 
 app.post(
   "/api/admin/credit",
   wrap(async (req, res) => {
     if (!adminOk(req)) {
       return res.status(403).json({
-        error: "Admin token is not configured or is incorrect."
+        error:
+          "Admin token is not configured or is incorrect."
       });
     }
 
@@ -1600,27 +1485,26 @@ app.post(
       amount > 1000000
     ) {
       return res.status(400).json({
-        error: "Provide an existing customer email and an amount in NGN (up to 1,000,000)."
+        error:
+          "Provide an existing customer email and an amount in NGN (up to 1,000,000)."
       });
     }
 
-    const result = await q(
+    const r = await q(
       "UPDATE users SET wallet = wallet + $1 WHERE email = $2 RETURNING wallet",
-      [
-        amount,
-        cleanEmail(req.body.email)
-      ]
+      [amount, cleanEmail(req.body.email)]
     );
 
-    if (!result.rowCount) {
+    if (!r.rowCount) {
       return res.status(400).json({
-        error: "Provide an existing customer email and an amount in NGN (up to 1,000,000)."
+        error:
+          "Provide an existing customer email and an amount in NGN (up to 1,000,000)."
       });
     }
 
     res.json({
       ok: true,
-      wallet: Number(result.rows[0].wallet)
+      wallet: Number(r.rows[0].wallet)
     });
   })
 );
@@ -1628,7 +1512,8 @@ app.post(
 app.post("/api/admin/reload-rates", (req, res) => {
   if (!adminOk(req)) {
     return res.status(403).json({
-      error: "Admin token is not configured or is incorrect."
+      error:
+        "Admin token is not configured or is incorrect."
     });
   }
 
@@ -1649,8 +1534,8 @@ app.get(
 
     try {
       await q("SELECT 1");
-    } catch (error) {
-      database = "error: " + error.message;
+    } catch (e) {
+      database = "error: " + e.message;
     }
 
     res.status(database === "ok" ? 200 : 503).json({
@@ -1658,38 +1543,59 @@ app.get(
       service: "Vico SMS",
       database,
       pushConfigured: hasPushKeys,
-      paymentsConfigured: Boolean(PAYSTACK_SECRET),
-      baseUrl: BASE_URL
+      paymentsConfigured: Boolean(PAYSTACK_SECRET)
     });
   })
 );
 
-// ---------- 404 handling ----------
+// ---------- Homepage and 404 handling ----------
 
-app.use("/api", (req, res) => {
-  res.status(404).json({
-    error: "API endpoint not found."
-  });
-});
-
-app.use((req, res) => {
-  res.status(404).send("Page not found.");
-});
-
-// ---------- Error handling ----------
-
-app.use((err, req, res, next) => {
-  console.error("Server error:", err);
-
-  if (res.headersSent) {
-    return next(err);
+app.use((req, res, next) => {
+  if (req.path === "/health") {
+    return next();
   }
 
-  res.status(err.status || 500).json({
-    error: err.status === 400
-      ? "Invalid request."
-      : "Server error. Please try again."
+  if (req.path.startsWith("/api/")) {
+    return res.status(404).json({
+      error: "API endpoint not found."
+    });
+  }
+
+  if (path.extname(req.path)) {
+    return res.status(404).send("File not found.");
+  }
+
+  const indexFile = path.join(__dirname, "index.html");
+
+  res.sendFile(indexFile, err => {
+    if (err && !res.headersSent) {
+      console.error(
+        "Homepage could not be served:",
+        err.message
+      );
+
+      res.status(
+        err.statusCode === 404 ? 503 : 500
+      ).send(
+        "Homepage not found. Put index.html in the same folder as server.js."
+      );
+    }
   });
+});
+
+// ---------- Final error handler ----------
+
+app.use((err, req, res, next) => {
+  console.error(err);
+
+  if (!res.headersSent) {
+    res.status(err.status || 500).json({
+      error:
+        err.status === 400
+          ? "Invalid request."
+          : "Server error. Please try again."
+    });
+  }
 });
 
 // ---------- Database cleanup ----------
@@ -1708,20 +1614,22 @@ setInterval(() => {
 
 init()
   .then(() => {
+    if (!fs.existsSync(path.join(__dirname, "index.html"))) {
+      console.warn(
+        "index.html was not found beside server.js. The API can run, but the homepage will return 503."
+      );
+    }
+
     app.listen(PORT, "0.0.0.0", () => {
-      console.log("-----------------------------------");
-      console.log("Vico Internet Messaging is running");
-      console.log("Port:", PORT);
-      console.log("Base URL:", BASE_URL);
-      console.log("Database: connected");
-      console.log("Website directory:", SITE_DIR);
-      console.log("-----------------------------------");
+      console.log(
+        `Vico SMS is running at ${BASE_URL} (database connected)`
+      );
     });
   })
-  .catch(error => {
+  .catch(err => {
     console.error(
-      "Could not connect to the database. Check DATABASE_URL.",
-      error.message
+      "Could not connect to the database. Check DATABASE_URL (Neon connection string).\n",
+      err.message
     );
 
     process.exit(1);
