@@ -4,26 +4,37 @@ const { Pool, types } = require("pg");
 types.setTypeParser(1700, v => parseFloat(v)); // NUMERIC -> number (wallet, prices)
 types.setTypeParser(20, v => parseInt(v, 10));  // BIGINT -> number (counts)
 
-let url = process.env.DATABASE_URL;
-if (!url) {
+const raw = process.env.DATABASE_URL;
+if (!raw) {
   console.error("\nDATABASE_URL is not set. Add your Neon connection string as DATABASE_URL (it starts with postgresql://).\n");
   process.exit(1);
 }
-// Neon adds channel_binding=require to its URLs; the pg driver does not need it.
-// Clean the value: Render/Neon copy-paste often adds quotes, spaces or a "psql " prefix.
-url = url.trim().replace(/^psql\s+/i, "").replace(/^['"]+|['"]+$/g, "");
-// We set SSL ourselves below, so drop sslmode/channel_binding from the URL. Otherwise newer pg versions
-// read sslmode=require as verify-full and override our ssl settings.
-const sslInUrl = /sslmode=(require|verify|prefer)/i.test(url);
-url = url.replace(/([?&])(channel_binding|sslmode|uselibpqcompat)=[^&]*/gi, "$1").replace(/\?&/, "?").replace(/&&+/g, "&").replace(/[?&]$/, "");
+// Pull the postgres URL out of whatever was pasted (quotes, "psql ", "DATABASE_URL=", spaces, newlines are ignored).
+const m = String(raw).match(/postgres(?:ql)?:\/\/[^\s'"]+/i);
+if (!m) {
+  console.error("\nDATABASE_URL does not contain a postgresql://... connection string. Its first characters are: " + JSON.stringify(String(raw).slice(0, 12)) + "\n");
+  process.exit(1);
+}
+let parsed;
+try { parsed = new URL(m[0]); } catch (e) {
+  console.error("\nDATABASE_URL could not be parsed (" + e.message + "). Check for special characters in the password; they must be URL-encoded.\n");
+  process.exit(1);
+}
+const sslInUrl = /sslmode=(require|verify|prefer)/i.test(parsed.search);
 // One code, any PostgreSQL: Neon and Render need SSL; a Postgres on your own Oracle server usually does not.
-// Auto-detected from the URL. Force it with PGSSL=true or PGSSL=false if needed.
+// Force it with PGSSL=true or PGSSL=false if needed.
 const wantSsl = process.env.PGSSL
   ? process.env.PGSSL === "true"
-  : sslInUrl || /neon\.tech|\.render\.com/i.test(url);
+  : sslInUrl || /neon\.tech|\.render\.com/i.test(parsed.hostname);
+console.log("Database host: " + parsed.hostname + ":" + (parsed.port || 5432) + " | db: " + parsed.pathname.slice(1) + " | ssl: " + wantSsl);
 
+// Explicit fields (not connectionString) so the driver can never silently fall back to localhost.
 const pool = new Pool({
-  connectionString: url,
+  host: parsed.hostname,
+  port: Number(parsed.port || 5432),
+  user: decodeURIComponent(parsed.username),
+  password: decodeURIComponent(parsed.password),
+  database: decodeURIComponent(parsed.pathname.slice(1)),
   ssl: wantSsl ? { rejectUnauthorized: false } : undefined,
   max: Number(process.env.PG_POOL_MAX || 8),
   idleTimeoutMillis: 30000,
