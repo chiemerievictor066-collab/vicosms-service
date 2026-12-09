@@ -1,49 +1,107 @@
-// Vico SMS database: standard PostgreSQL. Works with Neon (testing) and with PostgreSQL on your Oracle server (production).
-// All accounts, wallets, subscriptions, OTPs and payments live here. Set DATABASE_URL to the connection string.
+
+// Vico SMS database: standard PostgreSQL.
+// Works with Neon (testing) and PostgreSQL on your Oracle server (production).
+// All accounts, wallets, subscriptions, OTPs and payments live here.
+
 const { Pool, types } = require("pg");
-types.setTypeParser(1700, v => parseFloat(v)); // NUMERIC -> number (wallet, prices)
-types.setTypeParser(20, v => parseInt(v, 10));  // BIGINT -> number (counts)
+
+types.setTypeParser(1700, v => parseFloat(v)); // NUMERIC -> number
+types.setTypeParser(20, v => parseInt(v, 10)); // BIGINT -> number
 
 const raw = process.env.DATABASE_URL;
-if (!raw) {
-  console.error("\nDATABASE_URL is not set. Add your Neon connection string as DATABASE_URL (it starts with postgresql://).\n");
-  process.exit(1);
-}
-// Pull the postgres URL out of whatever was pasted (quotes, "psql ", "DATABASE_URL=", spaces, newlines are ignored).
-const m = String(raw).match(/postgres(?:ql)?:\/\/[^\s'"]+/i);
-if (!m) {
-  console.error("\nDATABASE_URL does not contain a postgresql://... connection string. Its first characters are: " + JSON.stringify(String(raw).slice(0, 12)) + "\n");
-  process.exit(1);
-}
-let parsed;
-try { parsed = new URL(m[0]); } catch (e) {
-  console.error("\nDATABASE_URL could not be parsed (" + e.message + "). Check for special characters in the password; they must be URL-encoded.\n");
-  process.exit(1);
-}
-const sslInUrl = /sslmode=(require|verify|prefer)/i.test(parsed.search);
-// One code, any PostgreSQL: Neon and Render need SSL; a Postgres on your own Oracle server usually does not.
-// Force it with PGSSL=true or PGSSL=false if needed.
-const wantSsl = process.env.PGSSL
-  ? process.env.PGSSL === "true"
-  : sslInUrl || /neon\.tech|\.render\.com/i.test(parsed.hostname);
-console.log("Database host: " + parsed.hostname + ":" + (parsed.port || 5432) + " | db: " + parsed.pathname.slice(1) + " | ssl: " + wantSsl);
 
-// Explicit fields (not connectionString) so the driver can never silently fall back to localhost.
+if (!raw) {
+  console.error(
+    "\nDATABASE_URL is not set. Add your PostgreSQL connection string in Render Environment.\n"
+  );
+  process.exit(1);
+}
+
+// Extract the connection string, ignoring quotes, spaces and prefixes.
+const m = String(raw).match(/postgres(?:ql)?:\/\/[^\s'"]+/i);
+
+if (!m) {
+  console.error(
+    "\nDATABASE_URL does not contain a valid PostgreSQL connection string.\n"
+  );
+  process.exit(1);
+}
+
+let parsed;
+
+try {
+  parsed = new URL(m[0]);
+} catch (e) {
+  console.error(
+    "\nDATABASE_URL could not be parsed. Check the connection string and URL-encode special characters in the password.\n"
+  );
+  process.exit(1);
+}
+
+// Detect Neon.
+const isNeon = /\.neon\.tech$/i.test(parsed.hostname);
+
+// Detect SSL requested in the connection URL.
+const sslInUrl =
+  /(?:^|[?&])sslmode=(require|verify-full|verify-ca|prefer)/i.test(
+    parsed.search
+  );
+
+// Read optional PGSSL setting.
+const pgSslSetting = String(process.env.PGSSL || "")
+  .trim()
+  .toLowerCase();
+
+// IMPORTANT:
+// Neon always requires SSL.
+// PGSSL=false cannot disable SSL for Neon.
+// Other PostgreSQL servers can use PGSSL=true or PGSSL=false.
+const wantSsl = isNeon
+  ? true
+  : pgSslSetting === "true"
+    ? true
+    : pgSslSetting === "false"
+      ? false
+      : sslInUrl || /\.render\.com$/i.test(parsed.hostname);
+
+// Only display safe connection information.
+// Never print the database password or full connection string.
+console.log(
+  "Database host: " +
+  parsed.hostname +
+  ":" +
+  (parsed.port || 5432) +
+  " | db: " +
+  parsed.pathname.slice(1) +
+  " | ssl: " +
+  wantSsl
+);
+
+// PostgreSQL connection pool.
 const pool = new Pool({
   host: parsed.hostname,
   port: Number(parsed.port || 5432),
   user: decodeURIComponent(parsed.username),
   password: decodeURIComponent(parsed.password),
   database: decodeURIComponent(parsed.pathname.slice(1)),
-  ssl: wantSsl ? { rejectUnauthorized: false } : undefined,
+
+  // Secure SSL connection for Neon.
+  ssl: wantSsl
+    ? { rejectUnauthorized: true }
+    : false,
+
   max: Number(process.env.PG_POOL_MAX || 8),
   idleTimeoutMillis: 30000,
-  connectionTimeoutMillis: 20000                            // Neon may need a moment to wake after being idle
+  connectionTimeoutMillis: 20000
 });
-pool.on("error", err => console.error("Database pool error:", err.message));
+
+pool.on("error", err => {
+  console.error("Database pool error:", err.message);
+});
 
 const q = (text, params) => pool.query(text, params);
 
+// Create the Vico SMS database tables.
 async function init() {
   await q(`CREATE TABLE IF NOT EXISTS users (
     id TEXT PRIMARY KEY,
@@ -57,6 +115,7 @@ async function init() {
     daily_count INT NOT NULL DEFAULT 0,
     trial_subscription_id TEXT
   )`);
+
   await q(`CREATE TABLE IF NOT EXISTS subscriptions (
     id TEXT PRIMARY KEY,
     project_id TEXT NOT NULL,
@@ -65,6 +124,7 @@ async function init() {
     created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
     UNIQUE (project_id, endpoint)
   )`);
+
   await q(`CREATE TABLE IF NOT EXISTS messages (
     id TEXT PRIMARY KEY,
     user_id TEXT NOT NULL,
@@ -76,7 +136,12 @@ async function init() {
     charged BOOLEAN NOT NULL DEFAULT false,
     sent_at TIMESTAMPTZ NOT NULL DEFAULT now()
   )`);
-  await q(`CREATE INDEX IF NOT EXISTS messages_user_idx ON messages (user_id, sent_at DESC)`);
+
+  await q(`
+    CREATE INDEX IF NOT EXISTS messages_user_idx
+    ON messages (user_id, sent_at DESC)
+  `);
+
   await q(`CREATE TABLE IF NOT EXISTS otp_requests (
     id TEXT PRIMARY KEY,
     user_id TEXT NOT NULL,
@@ -90,8 +155,17 @@ async function init() {
     charged BOOLEAN NOT NULL DEFAULT false,
     verified_at TIMESTAMPTZ
   )`);
-  await q(`CREATE INDEX IF NOT EXISTS otp_sub_idx ON otp_requests (subscription_id, created_at DESC)`);
-  await q(`CREATE INDEX IF NOT EXISTS otp_user_idx ON otp_requests (user_id, created_at DESC)`);
+
+  await q(`
+    CREATE INDEX IF NOT EXISTS otp_sub_idx
+    ON otp_requests (subscription_id, created_at DESC)
+  `);
+
+  await q(`
+    CREATE INDEX IF NOT EXISTS otp_user_idx
+    ON otp_requests (user_id, created_at DESC)
+  `);
+
   await q(`CREATE TABLE IF NOT EXISTS payments (
     reference TEXT PRIMARY KEY,
     user_id TEXT NOT NULL,
