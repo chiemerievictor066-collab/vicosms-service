@@ -10,12 +10,17 @@ if (!url) {
   process.exit(1);
 }
 // Neon adds channel_binding=require to its URLs; the pg driver does not need it.
-url = url.replace(/([?&])channel_binding=[^&]*&?/i, "$1").replace(/[?&]$/, "");
+// Clean the value: Render/Neon copy-paste often adds quotes, spaces or a "psql " prefix.
+url = url.trim().replace(/^psql\s+/i, "").replace(/^['"]+|['"]+$/g, "");
+// We set SSL ourselves below, so drop sslmode/channel_binding from the URL. Otherwise newer pg versions
+// read sslmode=require as verify-full and override our ssl settings.
+const sslInUrl = /sslmode=(require|verify|prefer)/i.test(url);
+url = url.replace(/([?&])(channel_binding|sslmode|uselibpqcompat)=[^&]*/gi, "$1").replace(/\?&/, "?").replace(/&&+/g, "&").replace(/[?&]$/, "");
 // One code, any PostgreSQL: Neon and Render need SSL; a Postgres on your own Oracle server usually does not.
 // Auto-detected from the URL. Force it with PGSSL=true or PGSSL=false if needed.
 const wantSsl = process.env.PGSSL
   ? process.env.PGSSL === "true"
-  : /neon\.tech|\.render\.com|sslmode=(require|verify)/i.test(url);
+  : sslInUrl || /neon\.tech|\.render\.com/i.test(url);
 
 const pool = new Pool({
   connectionString: url,
