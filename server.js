@@ -104,7 +104,11 @@ app.use(["/api/push/subscribe", "/api/config", "/api/pricing"], (req, res, next)
   if (req.method === "OPTIONS") return res.sendStatus(204);
   next();
 });
-app.use(express.static(path.join(__dirname, "public")));
+// Website files are served straight from this folder (no "public" folder). Server/private files are blocked.
+const PRIVATE_FILES = /^\/(server\.js|db\.js|import-rates\.js|rates\.json|package(-lock)?\.json|readme\.md|\.env.*|node_modules|\.git)(\/|$)/i;
+app.use((req, res, next) => PRIVATE_FILES.test(req.path) ? res.status(404).end() : next());
+app.use("/icons", express.static(__dirname));   // pages ask for /icons/xxx.png; the icons sit in the same folder
+app.use(express.static(__dirname, { index: "index.html", extensions: ["html"], dotfiles: "ignore" }));
 
 const hits = new Map();
 function limit(name, max, windowMs) {
@@ -411,7 +415,7 @@ app.get("/health", wrap(async (req, res) => {
   try { await q("SELECT 1"); } catch (e) { database = "error: " + e.message; }
   res.status(database === "ok" ? 200 : 503).json({ status: database === "ok" ? "ok" : "degraded", service: "Vico SMS", database, pushConfigured: hasPushKeys, paymentsConfigured: Boolean(PAYSTACK_SECRET) });
 }));
-app.get("*", (req, res) => res.sendFile(path.join(__dirname, "public", "index.html")));
+app.get("*", (req, res) => res.sendFile(path.join(__dirname, "index.html")));
 // Last resort: malformed JSON etc. still answers in JSON.
 app.use((err, req, res, next) => { console.error(err); if (!res.headersSent) res.status(err.status || 500).json({ error: err.status === 400 ? "Invalid request." : "Server error. Please try again." }); });
 
