@@ -18,8 +18,21 @@ rates.json holds Infobip's USD price per country. Vico price = Infobip - 5% (0.0
     npm run import-rates infobip-prices.csv            (add --multiplier 1.08 if the CSV is in EUR)
 Then restart, or POST /api/admin/reload-rates with header X-Admin-Token. Countries not listed use FALLBACK_PRICE_USD.
 
-## Go live on Render
-Environment variables: NODE_ENV=production, BASE_URL, SESSION_SECRET, VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY, VAPID_SUBJECT, ADMIN_TOKEN, USD_NGN_RATE, PAYSTACK_SECRET_KEY, DATA_DIR (path of an attached Render Disk).
+## Database (Neon for testing, Oracle for production)
+Any PostgreSQL works. Tables are created automatically on first start, so there is nothing to import. Only DATABASE_URL changes between environments:
+- Testing (Neon + Render): the Neon connection string.
+- Production (Oracle server): `postgresql://vico:PASSWORD@localhost:5432/vico`
+
+Install PostgreSQL on the Oracle server (Ubuntu):
+    sudo apt update && sudo apt install -y postgresql
+    sudo -u postgres psql -c "CREATE USER vico WITH PASSWORD 'YOUR_PASSWORD';"
+    sudo -u postgres psql -c "CREATE DATABASE vico OWNER vico;"
+Keep PostgreSQL private (do not open port 5432 in the Oracle firewall). Only the app on the same server connects to it.
+Back up daily: `pg_dump -U vico -h localhost vico > vico-backup.sql`
+Move Neon data to Oracle later (optional): `pg_dump "NEON_URL" --no-owner > neon.sql` then `psql "ORACLE_URL" < neon.sql`
+
+## Go live
+Environment variables: NODE_ENV=production, BASE_URL, SESSION_SECRET, VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY, VAPID_SUBJECT, ADMIN_TOKEN, USD_NGN_RATE, PAYSTACK_SECRET_KEY, DATABASE_URL.
 Generate VAPID keys once with `npm run vapid` and never change them (changing them breaks every existing subscription).
 Paystack webhook URL: https://YOUR-VICO-URL/api/paystack/webhook
 
