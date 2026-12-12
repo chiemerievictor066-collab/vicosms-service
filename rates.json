@@ -1,11 +1,988 @@
 {
-  "note": "infobipUsd = Infobip's per-SMS price in USD for that country. Vico's price is computed automatically (Infobip minus DISCOUNT_PERCENT). Leave null until you fill it in; empty countries use FALLBACK_PRICE_USD. Fill in bulk with: npm run import-rates yourfile.csv",
-  "countries": {
-    "NG": { "name": "Nigeria", "infobipUsd": null },
-    "GH": { "name": "Ghana", "infobipUsd": null },
-    "KE": { "name": "Kenya", "infobipUsd": null },
-    "ZA": { "name": "South Africa", "infobipUsd": null },
-    "GB": { "name": "United Kingdom", "infobipUsd": null },
-    "US": { "name": "United States", "infobipUsd": null }
+ "note": "usdPer100 = your supplied price in USD per 100 OTP. The price of ONE OTP is usdPer100 / 100. null = not listed, uses FALLBACK_PRICE_USD. dial = country calling code.",
+ "countries": {
+  "NG": {
+   "name": "Nigeria",
+   "dial": "234",
+   "usdPer100": 0.27161
+  },
+  "GH": {
+   "name": "Ghana",
+   "dial": "233",
+   "usdPer100": 0.22545
+  },
+  "ZA": {
+   "name": "South Africa",
+   "dial": "27",
+   "usdPer100": 0.0574
+  },
+  "KE": {
+   "name": "Kenya",
+   "dial": "254",
+   "usdPer100": 0.20048
+  },
+  "UG": {
+   "name": "Uganda",
+   "dial": "256",
+   "usdPer100": 0.19751
+  },
+  "TZ": {
+   "name": "Tanzania",
+   "dial": "255",
+   "usdPer100": 0.22821
+  },
+  "RW": {
+   "name": "Rwanda",
+   "dial": "250",
+   "usdPer100": 0.25028
+  },
+  "CM": {
+   "name": "Cameroon",
+   "dial": "237",
+   "usdPer100": 0.10689
+  },
+  "GM": {
+   "name": "Gambia",
+   "dial": "220",
+   "usdPer100": 0.12453
+  },
+  "SN": {
+   "name": "Senegal",
+   "dial": "221",
+   "usdPer100": 0.20416
+  },
+  "SL": {
+   "name": "Sierra Leone",
+   "dial": "232",
+   "usdPer100": 0.12453
+  },
+  "LR": {
+   "name": "Liberia",
+   "dial": "231",
+   "usdPer100": 0.16039
+  },
+  "BJ": {
+   "name": "Benin",
+   "dial": "229",
+   "usdPer100": 0.1101
+  },
+  "TG": {
+   "name": "Togo",
+   "dial": "228",
+   "usdPer100": 0.10671
+  },
+  "CI": {
+   "name": "Côte d'Ivoire",
+   "dial": "225",
+   "usdPer100": 0.12827
+  },
+  "BF": {
+   "name": "Burkina Faso",
+   "dial": "226",
+   "usdPer100": 0.11297
+  },
+  "NE": {
+   "name": "Niger",
+   "dial": "227",
+   "usdPer100": 0.21106
+  },
+  "ML": {
+   "name": "Mali",
+   "dial": "223",
+   "usdPer100": 0.12284
+  },
+  "GN": {
+   "name": "Guinea",
+   "dial": "224",
+   "usdPer100": 0.16039
+  },
+  "GW": {
+   "name": "Guinea-Bissau",
+   "dial": "245",
+   "usdPer100": 0.16039
+  },
+  "GA": {
+   "name": "Gabon",
+   "dial": "241",
+   "usdPer100": 0.20642
+  },
+  "AO": {
+   "name": "Angola",
+   "dial": "244",
+   "usdPer100": 0.05558
+  },
+  "EG": {
+   "name": "Egypt",
+   "dial": "20",
+   "usdPer100": 0.24239
+  },
+  "MA": {
+   "name": "Morocco",
+   "dial": "212",
+   "usdPer100": 0.16568
+  },
+  "DZ": {
+   "name": "Algeria",
+   "dial": "213",
+   "usdPer100": 0.19347
+  },
+  "TN": {
+   "name": "Tunisia",
+   "dial": "216",
+   "usdPer100": 0.25417
+  },
+  "LY": {
+   "name": "Libya",
+   "dial": "218",
+   "usdPer100": 0.25532
+  },
+  "ET": {
+   "name": "Ethiopia",
+   "dial": "251",
+   "usdPer100": 0.15043
+  },
+  "SO": {
+   "name": "Somalia",
+   "dial": "252",
+   "usdPer100": 0.14477
+  },
+  "SD": {
+   "name": "Sudan",
+   "dial": "249",
+   "usdPer100": 0.2114
+  },
+  "SS": {
+   "name": "South Sudan",
+   "dial": "211",
+   "note": "No price supplied yet - uses FALLBACK_PRICE_USD",
+   "usdPer100": null
+  },
+  "MW": {
+   "name": "Malawi",
+   "dial": "265",
+   "usdPer100": 0.20246
+  },
+  "ZM": {
+   "name": "Zambia",
+   "dial": "260",
+   "usdPer100": 0.23034
+  },
+  "ZW": {
+   "name": "Zimbabwe",
+   "dial": "263",
+   "usdPer100": 0.16186
+  },
+  "MZ": {
+   "name": "Mozambique",
+   "dial": "258",
+   "usdPer100": 0.13401
+  },
+  "NA": {
+   "name": "Namibia",
+   "dial": "264",
+   "usdPer100": 0.031
+  },
+  "BW": {
+   "name": "Botswana",
+   "dial": "267",
+   "usdPer100": 0.09647
+  },
+  "SZ": {
+   "name": "Eswatini",
+   "dial": "268",
+   "usdPer100": 0.05665
+  },
+  "LS": {
+   "name": "Lesotho",
+   "dial": "266",
+   "usdPer100": 0.18121
+  },
+  "MU": {
+   "name": "Mauritius",
+   "dial": "230",
+   "usdPer100": 0.11331
+  },
+  "MG": {
+   "name": "Madagascar",
+   "dial": "261",
+   "usdPer100": 0.27488
+  },
+  "SC": {
+   "name": "Seychelles",
+   "dial": "248",
+   "usdPer100": 0.03741
+  },
+  "BI": {
+   "name": "Burundi",
+   "dial": "257",
+   "usdPer100": 0.25761
+  },
+  "CV": {
+   "name": "Cabo Verde",
+   "dial": "238",
+   "usdPer100": 0.13896
+  },
+  "CF": {
+   "name": "Central African Republic",
+   "dial": "236",
+   "usdPer100": 0.02352
+  },
+  "TD": {
+   "name": "Chad",
+   "dial": "235",
+   "usdPer100": 0.20642
+  },
+  "CG": {
+   "name": "Republic of Congo",
+   "dial": "242",
+   "usdPer100": 0.20246
+  },
+  "CD": {
+   "name": "DR Congo",
+   "dial": "243",
+   "usdPer100": 0.20048
+  },
+  "GQ": {
+   "name": "Equatorial Guinea",
+   "dial": "240",
+   "usdPer100": 0.17901
+  },
+  "DJ": {
+   "name": "Djibouti",
+   "dial": "253",
+   "usdPer100": 0.09406
+  },
+  "GB": {
+   "name": "United Kingdom",
+   "dial": "44",
+   "usdPer100": 0.03816
+  },
+  "DE": {
+   "name": "Germany",
+   "dial": "49",
+   "usdPer100": 0.10245
+  },
+  "FR": {
+   "name": "France",
+   "dial": "33",
+   "usdPer100": 0.08206
+  },
+  "IT": {
+   "name": "Italy",
+   "dial": "39",
+   "usdPer100": 0.06925
+  },
+  "ES": {
+   "name": "Spain",
+   "dial": "34",
+   "usdPer100": 0.06652
+  },
+  "PT": {
+   "name": "Portugal",
+   "dial": "351",
+   "usdPer100": 0.03762
+  },
+  "NL": {
+   "name": "Netherlands",
+   "dial": "31",
+   "usdPer100": 0.08179
+  },
+  "BE": {
+   "name": "Belgium",
+   "dial": "32",
+   "usdPer100": 0.08386
+  },
+  "CH": {
+   "name": "Switzerland",
+   "dial": "41",
+   "usdPer100": 0.06543
+  },
+  "AT": {
+   "name": "Austria",
+   "dial": "43",
+   "usdPer100": 0.07415
+  },
+  "SE": {
+   "name": "Sweden",
+   "dial": "46",
+   "usdPer100": 0.04912
+  },
+  "NO": {
+   "name": "Norway",
+   "dial": "47",
+   "usdPer100": 0.05998
+  },
+  "DK": {
+   "name": "Denmark",
+   "dial": "45",
+   "usdPer100": 0.04144
+  },
+  "FI": {
+   "name": "Finland",
+   "dial": "358",
+   "usdPer100": 0.06652
+  },
+  "IE": {
+   "name": "Ireland",
+   "dial": "353",
+   "usdPer100": 0.07197
+  },
+  "PL": {
+   "name": "Poland",
+   "dial": "48",
+   "usdPer100": 0.03337
+  },
+  "GR": {
+   "name": "Greece",
+   "dial": "30",
+   "usdPer100": 0.05005
+  },
+  "RO": {
+   "name": "Romania",
+   "dial": "40",
+   "usdPer100": 0.05649
+  },
+  "BG": {
+   "name": "Bulgaria",
+   "dial": "359",
+   "usdPer100": 0.10905
+  },
+  "HU": {
+   "name": "Hungary",
+   "dial": "36",
+   "usdPer100": 0.06652
+  },
+  "CZ": {
+   "name": "Czech Republic",
+   "dial": "420",
+   "usdPer100": 0.04329
+  },
+  "SK": {
+   "name": "Slovakia",
+   "dial": "421",
+   "usdPer100": 0.05834
+  },
+  "SI": {
+   "name": "Slovenia",
+   "dial": "386",
+   "usdPer100": 0.09815
+  },
+  "HR": {
+   "name": "Croatia",
+   "dial": "385",
+   "usdPer100": 0.05889
+  },
+  "RS": {
+   "name": "Serbia",
+   "dial": "381",
+   "usdPer100": 0.30534
+  },
+  "UA": {
+   "name": "Ukraine",
+   "dial": "380",
+   "usdPer100": 0.10905
+  },
+  "RU": {
+   "name": "Russia",
+   "dial": "7",
+   "note": "No price supplied yet - uses FALLBACK_PRICE_USD",
+   "usdPer100": null
+  },
+  "TR": {
+   "name": "Turkey",
+   "dial": "90",
+   "note": "No price supplied yet - uses FALLBACK_PRICE_USD",
+   "usdPer100": null
+  },
+  "IS": {
+   "name": "Iceland",
+   "dial": "354",
+   "usdPer100": 0.04907
+  },
+  "LU": {
+   "name": "Luxembourg",
+   "dial": "352",
+   "usdPer100": 0.07415
+  },
+  "MT": {
+   "name": "Malta",
+   "dial": "356",
+   "usdPer100": 0.04907
+  },
+  "CY": {
+   "name": "Cyprus",
+   "dial": "357",
+   "usdPer100": 0.05998
+  },
+  "EE": {
+   "name": "Estonia",
+   "dial": "372",
+   "usdPer100": 0.07012
+  },
+  "LV": {
+   "name": "Latvia",
+   "dial": "371",
+   "usdPer100": 0.05453
+  },
+  "LT": {
+   "name": "Lithuania",
+   "dial": "370",
+   "usdPer100": 0.04362
+  },
+  "AL": {
+   "name": "Albania",
+   "dial": "355",
+   "usdPer100": 0.06922
+  },
+  "AM": {
+   "name": "Armenia",
+   "dial": "374",
+   "usdPer100": 0.16632
+  },
+  "AZ": {
+   "name": "Azerbaijan",
+   "dial": "994",
+   "usdPer100": 0.26185
+  },
+  "GE": {
+   "name": "Georgia",
+   "dial": "995",
+   "usdPer100": 0.11908
+  },
+  "MD": {
+   "name": "Moldova",
+   "dial": "373",
+   "usdPer100": 0.08679
+  },
+  "ME": {
+   "name": "Montenegro",
+   "dial": "382",
+   "usdPer100": 0.09051
+  },
+  "XK": {
+   "name": "Kosovo",
+   "dial": "383",
+   "usdPer100": 0.12948
+  },
+  "MK": {
+   "name": "North Macedonia",
+   "dial": "389",
+   "usdPer100": 0.04951
+  },
+  "GI": {
+   "name": "Gibraltar",
+   "dial": "350",
+   "usdPer100": 0.05343
+  },
+  "LI": {
+   "name": "Liechtenstein",
+   "dial": "423",
+   "usdPer100": 0.02617
+  },
+  "MC": {
+   "name": "Monaco",
+   "dial": "377",
+   "usdPer100": 0.11745
+  },
+  "AD": {
+   "name": "Andorra",
+   "dial": "376",
+   "usdPer100": 0.09215
+  },
+  "US": {
+   "name": "United States",
+   "dial": "1",
+   "usdPer100": 0.00821
+  },
+  "CA": {
+   "name": "Canada",
+   "dial": "1",
+   "usdPer100": 0.00869
+  },
+  "MX": {
+   "name": "Mexico",
+   "dial": "52",
+   "usdPer100": 0.08052
+  },
+  "PR": {
+   "name": "Puerto Rico",
+   "dial": "1787",
+   "usdPer100": 0.01087
+  },
+  "JM": {
+   "name": "Jamaica",
+   "dial": "1876",
+   "usdPer100": 0.12826
+  },
+  "BS": {
+   "name": "Bahamas",
+   "dial": "1242",
+   "usdPer100": 0.05358
+  },
+  "BB": {
+   "name": "Barbados",
+   "dial": "1246",
+   "usdPer100": 0.12826
+  },
+  "BZ": {
+   "name": "Belize",
+   "dial": "501",
+   "usdPer100": 0.20198
+  },
+  "BM": {
+   "name": "Bermuda",
+   "dial": "1441",
+   "usdPer100": 0.13083
+  },
+  "HT": {
+   "name": "Haiti",
+   "dial": "509",
+   "usdPer100": 0.26968
+  },
+  "DO": {
+   "name": "Dominican Republic",
+   "dial": "1809",
+   "usdPer100": 0.11304
+  },
+  "CR": {
+   "name": "Costa Rica",
+   "dial": "506",
+   "usdPer100": 0.05604
+  },
+  "PA": {
+   "name": "Panama",
+   "dial": "507",
+   "usdPer100": 0.12826
+  },
+  "GT": {
+   "name": "Guatemala",
+   "dial": "502",
+   "usdPer100": 0.11369
+  },
+  "HN": {
+   "name": "Honduras",
+   "dial": "504",
+   "usdPer100": 0.08419
+  },
+  "SV": {
+   "name": "El Salvador",
+   "dial": "503",
+   "usdPer100": 0.12826
+  },
+  "NI": {
+   "name": "Nicaragua",
+   "dial": "505",
+   "usdPer100": 0.09032
+  },
+  "AI": {
+   "name": "Anguilla",
+   "dial": "1264",
+   "usdPer100": 0.12826
+  },
+  "AG": {
+   "name": "Antigua and Barbuda",
+   "dial": "1268",
+   "usdPer100": 0.12826
+  },
+  "DM": {
+   "name": "Dominica",
+   "dial": "1767",
+   "usdPer100": 0.12826
+  },
+  "GD": {
+   "name": "Grenada",
+   "dial": "1473",
+   "usdPer100": 0.12826
+  },
+  "LC": {
+   "name": "Saint Lucia",
+   "dial": "1758",
+   "usdPer100": 0.12826
+  },
+  "KN": {
+   "name": "Saint Kitts and Nevis",
+   "dial": "1869",
+   "usdPer100": 0.12886
+  },
+  "VC": {
+   "name": "Saint Vincent and the Grenadines",
+   "dial": "1784",
+   "usdPer100": 0.12826
+  },
+  "TT": {
+   "name": "Trinidad and Tobago",
+   "dial": "1868",
+   "usdPer100": 0.12826
+  },
+  "KY": {
+   "name": "Cayman Islands",
+   "dial": "1345",
+   "usdPer100": 0.12826
+  },
+  "TC": {
+   "name": "Turks and Caicos Islands",
+   "dial": "1649",
+   "usdPer100": 0.12826
+  },
+  "VG": {
+   "name": "British Virgin Islands",
+   "dial": "1284",
+   "usdPer100": 0.12826
+  },
+  "GP": {
+   "name": "Guadeloupe",
+   "dial": "590",
+   "usdPer100": 0.12826
+  },
+  "MQ": {
+   "name": "Martinique",
+   "dial": "596",
+   "usdPer100": 0.12826
+  },
+  "CW": {
+   "name": "Curacao",
+   "dial": "599",
+   "usdPer100": 0.12826
+  },
+  "SX": {
+   "name": "Sint Maarten",
+   "dial": "1721",
+   "usdPer100": 0.05055
+  },
+  "BR": {
+   "name": "Brazil",
+   "dial": "55",
+   "usdPer100": 0.02931
+  },
+  "AR": {
+   "name": "Argentina",
+   "dial": "54",
+   "usdPer100": 0.15129
+  },
+  "CO": {
+   "name": "Colombia",
+   "dial": "57",
+   "usdPer100": 0.00386
+  },
+  "CL": {
+   "name": "Chile",
+   "dial": "56",
+   "usdPer100": 0.08109
+  },
+  "PE": {
+   "name": "Peru",
+   "dial": "51",
+   "usdPer100": 0.19919
+  },
+  "EC": {
+   "name": "Ecuador",
+   "dial": "593",
+   "usdPer100": 0.32102
+  },
+  "BO": {
+   "name": "Bolivia",
+   "dial": "591",
+   "usdPer100": 0.11175
+  },
+  "PY": {
+   "name": "Paraguay",
+   "dial": "595",
+   "usdPer100": 0.06536
+  },
+  "UY": {
+   "name": "Uruguay",
+   "dial": "598",
+   "usdPer100": 0.06751
+  },
+  "VE": {
+   "name": "Venezuela",
+   "dial": "58",
+   "usdPer100": 0.09665
+  },
+  "GY": {
+   "name": "Guyana",
+   "dial": "592",
+   "usdPer100": 0.12826
+  },
+  "SR": {
+   "name": "Suriname",
+   "dial": "597",
+   "usdPer100": 0.12826
+  },
+  "GF": {
+   "name": "French Guiana",
+   "dial": "594",
+   "usdPer100": 0.12826
+  },
+  "IN": {
+   "name": "India",
+   "dial": "91",
+   "note": "No price supplied yet - uses FALLBACK_PRICE_USD",
+   "usdPer100": null
+  },
+  "PK": {
+   "name": "Pakistan",
+   "dial": "92",
+   "usdPer100": 0.31611
+  },
+  "BD": {
+   "name": "Bangladesh",
+   "dial": "880",
+   "usdPer100": 0.23476
+  },
+  "ID": {
+   "name": "Indonesia",
+   "dial": "62",
+   "usdPer100": 0.32108
+  },
+  "MY": {
+   "name": "Malaysia",
+   "dial": "60",
+   "usdPer100": 0.20832
+  },
+  "PH": {
+   "name": "Philippines",
+   "dial": "63",
+   "usdPer100": 0.15348
+  },
+  "SG": {
+   "name": "Singapore",
+   "dial": "65",
+   "usdPer100": 0.03477
+  },
+  "TH": {
+   "name": "Thailand",
+   "dial": "66",
+   "usdPer100": 0.00969
+  },
+  "VN": {
+   "name": "Vietnam",
+   "dial": "84",
+   "usdPer100": 0.10826
+  },
+  "CN": {
+   "name": "China",
+   "dial": "86",
+   "note": "No price supplied yet - uses FALLBACK_PRICE_USD",
+   "usdPer100": null
+  },
+  "JP": {
+   "name": "Japan",
+   "dial": "81",
+   "usdPer100": 0.06426
+  },
+  "KR": {
+   "name": "South Korea",
+   "dial": "82",
+   "usdPer100": 0.03078
+  },
+  "HK": {
+   "name": "Hong Kong",
+   "dial": "852",
+   "usdPer100": 0.0567
+  },
+  "TW": {
+   "name": "Taiwan",
+   "dial": "886",
+   "note": "No price supplied yet - uses FALLBACK_PRICE_USD",
+   "usdPer100": null
+  },
+  "NP": {
+   "name": "Nepal",
+   "dial": "977",
+   "usdPer100": 0.25222
+  },
+  "LK": {
+   "name": "Sri Lanka",
+   "dial": "94",
+   "usdPer100": 0.2561
+  },
+  "KH": {
+   "name": "Cambodia",
+   "dial": "855",
+   "usdPer100": 0.11953
+  },
+  "MM": {
+   "name": "Myanmar",
+   "dial": "95",
+   "usdPer100": 0.24992
+  },
+  "LA": {
+   "name": "Laos",
+   "dial": "856",
+   "usdPer100": 0.05433
+  },
+  "MN": {
+   "name": "Mongolia",
+   "dial": "976",
+   "usdPer100": 0.20645
+  },
+  "AF": {
+   "name": "Afghanistan",
+   "dial": "93",
+   "usdPer100": 0.26077
+  },
+  "IQ": {
+   "name": "Iraq",
+   "dial": "964",
+   "usdPer100": 0.23594
+  },
+  "IR": {
+   "name": "Iran",
+   "dial": "98",
+   "note": "No price supplied yet - uses FALLBACK_PRICE_USD",
+   "usdPer100": null
+  },
+  "SA": {
+   "name": "Saudi Arabia",
+   "dial": "966",
+   "usdPer100": 0.09395
+  },
+  "AE": {
+   "name": "United Arab Emirates",
+   "dial": "971",
+   "usdPer100": 0.07507
+  },
+  "QA": {
+   "name": "Qatar",
+   "dial": "974",
+   "usdPer100": 0.1508
+  },
+  "KW": {
+   "name": "Kuwait",
+   "dial": "965",
+   "usdPer100": 0.20109
+  },
+  "BH": {
+   "name": "Bahrain",
+   "dial": "973",
+   "usdPer100": 0.02934
+  },
+  "OM": {
+   "name": "Oman",
+   "dial": "968",
+   "usdPer100": 0.10648
+  },
+  "JO": {
+   "name": "Jordan",
+   "dial": "962",
+   "usdPer100": 0.18115
+  },
+  "LB": {
+   "name": "Lebanon",
+   "dial": "961",
+   "usdPer100": 0.20209
+  },
+  "IL": {
+   "name": "Israel",
+   "dial": "972",
+   "usdPer100": 0.11996
+  },
+  "PS": {
+   "name": "Palestine",
+   "dial": "970",
+   "usdPer100": 0.22274
+  },
+  "KZ": {
+   "name": "Kazakhstan",
+   "dial": "7",
+   "usdPer100": 0.18441
+  },
+  "UZ": {
+   "name": "Uzbekistan",
+   "dial": "998",
+   "usdPer100": 0.31393
+  },
+  "KG": {
+   "name": "Kyrgyzstan",
+   "dial": "996",
+   "usdPer100": 0.22192
+  },
+  "TJ": {
+   "name": "Tajikistan",
+   "dial": "992",
+   "usdPer100": 0.32476
+  },
+  "TM": {
+   "name": "Turkmenistan",
+   "dial": "993",
+   "usdPer100": 0.19485
+  },
+  "AU": {
+   "name": "Australia",
+   "dial": "61",
+   "usdPer100": 0.02484
+  },
+  "NZ": {
+   "name": "New Zealand",
+   "dial": "64",
+   "note": "No price supplied yet - uses FALLBACK_PRICE_USD",
+   "usdPer100": null
+  },
+  "FJ": {
+   "name": "Fiji",
+   "dial": "679",
+   "usdPer100": 0.15014
+  },
+  "PG": {
+   "name": "Papua New Guinea",
+   "dial": "675",
+   "usdPer100": 0.16426
+  },
+  "WS": {
+   "name": "Samoa",
+   "dial": "685",
+   "usdPer100": 0.15014
+  },
+  "TO": {
+   "name": "Tonga",
+   "dial": "676",
+   "usdPer100": 0.15014
+  },
+  "VU": {
+   "name": "Vanuatu",
+   "dial": "678",
+   "usdPer100": 0.15014
+  },
+  "SB": {
+   "name": "Solomon Islands",
+   "dial": "677",
+   "usdPer100": 0.05382
+  },
+  "KI": {
+   "name": "Kiribati",
+   "dial": "686",
+   "usdPer100": 0.0432
+  },
+  "NR": {
+   "name": "Nauru",
+   "dial": "674",
+   "usdPer100": 0.16087
+  },
+  "PW": {
+   "name": "Palau",
+   "dial": "680",
+   "usdPer100": 0.17007
+  },
+  "MH": {
+   "name": "Marshall Islands",
+   "dial": "692",
+   "usdPer100": 0.09342
+  },
+  "FM": {
+   "name": "Micronesia",
+   "dial": "691",
+   "usdPer100": 0.054
+  },
+  "CK": {
+   "name": "Cook Islands",
+   "dial": "682",
+   "usdPer100": 0.0972
+  },
+  "NU": {
+   "name": "Niue",
+   "dial": "683",
+   "usdPer100": 0.1188
   }
+ }
 }

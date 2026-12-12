@@ -78,3 +78,12 @@ body.sb-off .side{transform:translateX(-100%)}body.sb-off .app-main{margin-left:
 .check{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-bottom:1px solid var(--line)}.check:last-child{border:0}.check i{flex:none;width:26px;height:26px;border-radius:50%;background:#e4f6f2;color:var(--p);display:grid;place-items:center;font-style:normal;font-weight:800;font-size:13px}
 @media(max-width:980px){.hero-in,.band .section,.auth-wrap{grid-template-columns:1fr}.features,.steps{grid-template-columns:1fr 1fr}.stats{grid-template-columns:1fr 1fr}.auth-side{display:none}.phone{margin-top:10px}.nav-links a.hide-s{display:none}}
 @media(max-width:760px){.side{transform:translateX(-100%);box-shadow:8px 0 30px rgba(0,0,0,.3)}.app-main{margin-left:0;padding:18px}body.sb-open .side{transform:none}body.sb-open .scrim{display:block;position:fixed;inset:62px 0 0 0;background:rgba(5,30,36,.5);z-index:54}body.sb-off .side{transform:translateX(-100%)}.stat-grid,.two,.features,.steps{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr}.top-r .chip{display:none}}
+/* ---------- preferred currency switch ---------- */
+.cur-switch{display:inline-flex;border:1px solid var(--line);border-radius:999px;background:#fff;padding:3px;gap:2px}
+.cur-btn{border:0;background:transparent;border-radius:999px;padding:6px 12px;font:600 13px inherit;font-family:inherit;color:var(--pd);cursor:pointer}
+.cur-btn.on{background:var(--grad);color:#fff}
+.cur-switch.big .cur-btn{padding:10px 22px;font-size:16px}
+.cur-switch.float{position:fixed;top:12px;right:12px;z-index:70;box-shadow:var(--sh)}
+.cur-box{max-width:1136px;margin:28px auto 0;padding:0 22px}.cur-box .card{display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap}
+.cur-box h3{margin:0}.cur-box p{margin:4px 0 0}
+@media(max-width:760px){.cur-switch.small .cur-btn{padding:5px 9px;font-size:12px}.top-r .cur-switch{display:none}}

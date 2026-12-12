@@ -1,22 +1,23 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Vico SMS - OTP and messages for websites</title><link rel="manifest" href="/manifest.json"><meta name="theme-color" content="#0d9488"><link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png"><link rel="apple-touch-icon" href="/icons/apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Vico SMS"><link rel="stylesheet" href="/style.css"><script src="/app.js" defer></script></head><body>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Vico SMS - OTP and messages for websites</title><link rel="manifest" href="/manifest.json"><meta name="theme-color" content="#0d9488"><link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png"><link rel="apple-touch-icon" href="/icons/apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Vico SMS"><link rel="stylesheet" href="/style.css"><script src="/app.js" defer></script><script src="/currency.js"></script></head><body>
 <nav class="nav"><div class="nav-in"><a class="brand" href="/"><img src="/icons/icon-192.png" alt="">Vico SMS</a>
 <div class="nav-links"><a class="hide-s" href="#features">Features</a><a class="hide-s" href="#how">How it works</a><a class="hide-s" href="/pricing.html">Pricing</a><a href="/login.html">Log in</a><a class="btn sm" href="/register.html">Get started</a></div></div></nav>
 <header class="hero"><div class="hero-in"><div>
 <span class="pill">OTP &bull; VERIFICATION &bull; MESSAGES</span>
 <h1>One-time codes, delivered <em>instantly.</em></h1>
-<p class="lead">Add OTP verification to your website in minutes. Vico SMS sends secure six-digit codes straight to your users' browsers and installed apps, with simple pricing for every country.</p>
+<p class="lead">Add OTP verification to your website in minutes. Vico SMS sends secure six-digit codes straight to your users' browsers and installed apps, by SMS, email and browser notifications, with simple per-OTP pricing for every country.</p>
 <div class="actions"><a class="btn" href="/register.html">Start free trial</a><a class="btn ghost" href="/pricing.html">See pricing</a></div></div>
 <div><div class="phone"><div class="phone-screen"><div class="phone-time">9:41</div>
 <div class="notif"><b><img src="/icons/icon-192.png" alt="">Vico SMS &bull; now</b><p>YourSite verification code</p><div class="big">482 913</div><small>Expires in 5 minutes</small></div>
 <div class="notif"><b><img src="/icons/icon-192.png" alt="">Vico SMS &bull; 2m</b><p>Welcome! Your account is verified.</p></div></div></div></div></div></header>
 <div class="stats"><div><b>6-digit</b><span>random codes</span></div><div><b>5 min</b><span>expiry</span></div><div><b>5 tries</b><span>max per code</span></div><div><b>1 use</b><span>per code</span></div></div>
+<div class="cur-box"><div class="card"><div><h3>Vico SMS preferred currency</h3><p class="subtle">Choose Naira or Dollar. Prices and payments follow your choice on every page.</p></div><div id="currencyBlock"></div></div></div>
 <section id="features" class="section center"><h2>Everything you need to verify users</h2><p>Secure by default, simple to connect, priced fairly.</p>
 <div class="features">
 <div class="feat"><div class="ico"><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg></div><h3>Secure by design</h3><p>Codes expire, can be used once, and lock after five wrong attempts.</p></div>
 <div class="feat"><div class="ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div><h3>Fast delivery</h3><p>Notifications are pushed immediately and expire with the code.</p></div>
 <div class="feat"><div class="ico"><svg viewBox="0 0 24 24"><path d="M8 8l-4 4 4 4M16 8l4 4-4 4M14 5l-4 14"/></svg></div><h3>Simple API</h3><p>Two calls: request a code, then verify it. Works with any backend.</p></div>
 <div class="feat"><div class="ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg></div><h3>Worldwide pricing</h3><p>A clear price per country, set below the market rate.</p></div>
-<div class="feat"><div class="ico"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="14" rx="3"/><path d="M16 13h2M3 10h18"/></svg></div><h3>Pay as you go</h3><p>Top up your wallet in naira with Paystack. No contracts.</p></div>
+<div class="feat"><div class="ico"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="14" rx="3"/><path d="M16 13h2M3 10h18"/></svg></div><h3>Pay as you go</h3><p>Top up your wallet in naira or dollars with Paystack. Email OTP is <b data-usd="0.0002">$0.0002</b> each in every country. No contracts.</p></div>
 <div class="feat"><div class="ico"><svg viewBox="0 0 24 24"><path d="M6 9a6 6 0 0112 0c0 6 2 7 2 7H4s2-1 2-7M10 20a2 2 0 004 0"/></svg></div><h3>Installable app</h3><p>Manage everything from the Vico SMS dashboard, on desktop or phone.</p></div>
 </div></section>
 <section id="how" class="section center" style="padding-top:0"><h2>Live in three steps</h2><p>From sign-up to your first verified user.</p>
@@ -29,6 +30,6 @@
 POST /api/otp/verify
 { "requestId": "...",
   "code": "482913" }</div></div></section></div>
-<section class="section"><div class="callout"><b>Please note:</b> Vico SMS delivers codes as internet notifications to a browser or installed web app that the user has allowed. It does not send text messages through the mobile network, so a phone number alone cannot receive a code.</div></section>
+<section class="section"><div class="callout"><b>Please note:</b> Vico SMS delivers codes as internet notifications to a browser or installed web app that the user has allowed. Phone-number SMS and email OTP are sent through the Vico OTP URL once your SMS and email providers are connected on the server.</div></section>
 <div class="cta"><h2>10 free messages a day for 10 days</h2><p>Try it on your own device, no card needed.</p><a class="btn" href="/register.html">Start free trial</a></div>
 <footer class="site">&copy; Vico SMS &bull; <a href="/pricing.html">Pricing</a> &bull; <a href="/login.html">Log in</a></footer></body></html>
