@@ -1,7 +1,7 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Dashboard - Vico SMS</title><link rel="manifest" href="/manifest.json"><meta name="theme-color" content="#0d9488"><link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png"><link rel="apple-touch-icon" href="/icons/apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Vico SMS"><link rel="stylesheet" href="/style.css"><script src="/app.js" defer></script><script src="/currency.js"></script></head><body>
 <header class="app-top"><button class="burger" id="burger" aria-label="Menu"><span></span></button><a class="brand" href="/dashboard.html"><img src="/icons/icon-192.png" alt="">Vico SMS</a>
 <div class="top-r"><span class="chip"><span id="wtop">0</span></span><div class="avatar" id="avatar">V</div></div></header>
-<aside class="side" id="side"><a data-v="overview"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8M5 10v10h14V10"/></svg>Overview</a><a data-v="inbox"><svg viewBox="0 0 24 24"><path d="M3 6h18v12H3zM3 7l9 7 9-7"/></svg>From Vico <span class="badge paid" id="inboxbadge" hidden>0</span></a><a data-v="setup"><svg viewBox="0 0 24 24"><path d="M6 9a6 6 0 0112 0c0 6 2 7 2 7H4s2-1 2-7M10 20a2 2 0 004 0"/></svg>Notifications</a><a data-v="tokens"><svg viewBox="0 0 24 24"><path d="M15 7a4 4 0 11-3.9 5H3v3h3v-3M7 12h5"/></svg>Test &amp; real tokens</a><a data-v="services"><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/></svg>Services &amp; URLs</a><a data-v="wallet"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="14" rx="3"/><path d="M16 13h2M3 10h18"/></svg>Wallet</a><a data-v="connect"><svg viewBox="0 0 24 24"><path d="M8 8l-4 4 4 4M16 8l4 4-4 4M14 5l-4 14"/></svg>Connect website</a><a data-v="developer"><svg viewBox="0 0 24 24"><path d="M8 8l-4 4 4 4M16 8l4 4-4 4M14 5l-4 14"/></svg>Developer services</a><a data-v="messages"><svg viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>Messages</a><a href="/pricing.html"><svg viewBox="0 0 24 24"><path d="M3 3h8l10 10-8 8L3 11z"/><circle cx="7.5" cy="7.5" r="1"/></svg>Pricing</a><hr><a id="logout"><svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4M16 17l5-5-5-5M21 12H9"/></svg>Log out</a></aside><div class="scrim" id="scrim"></div>
+<aside class="side" id="side"><a data-v="overview"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8M5 10v10h14V10"/></svg>Overview</a><a data-v="inbox"><svg viewBox="0 0 24 24"><path d="M3 6h18v12H3zM3 7l9 7 9-7"/></svg>From Vico <span class="badge paid" id="inboxbadge" hidden>0</span></a><a data-v="setup"><svg viewBox="0 0 24 24"><path d="M6 9a6 6 0 0112 0c0 6 2 7 2 7H4s2-1 2-7M10 20a2 2 0 004 0"/></svg>Notifications</a><a data-v="tokens"><svg viewBox="0 0 24 24"><path d="M15 7a4 4 0 11-3.9 5H3v3h3v-3M7 12h5"/></svg>Test &amp; real tokens</a><a data-v="services"><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/></svg>Services &amp; URLs</a><a data-v="wallet"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="14" rx="3"/><path d="M16 13h2M3 10h18"/></svg>Wallet</a><a data-v="connect"><svg viewBox="0 0 24 24"><path d="M8 8l-4 4 4 4M16 8l4 4-4 4M14 5l-4 14"/></svg>Connect website</a><a data-v="developer"><svg viewBox="0 0 24 24"><path d="M8 8l-4 4 4 4M16 8l4 4-4 4M14 5l-4 14"/></svg>Developer services</a><a data-v="messages"><svg viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>Messages</a><a data-v="pricing"><svg viewBox="0 0 24 24"><path d="M3 3h8l10 10-8 8L3 11z"/><circle cx="7.5" cy="7.5" r="1"/></svg>Country prices</a><hr><a id="logout"><svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4M16 17l5-5-5-5M21 12H9"/></svg>Log out</a></aside><div class="scrim" id="scrim"></div>
 <main class="app-main">
 <div id="msg" class="toast">Loading your account…</div>
 
@@ -35,7 +35,7 @@
 
 <section class="view" id="v-wallet"><div class="page-h"><h1>Wallet</h1><p>Free trial: 10 messages/day for 10 days, to your own device only. After that each message is charged at the country price.</p></div>
 <div class="two"><div class="card"><h3>Add funds</h3><label class="field"><span id="amtlabel">Amount in &#8358; (minimum 100)</span><input id="amount" type="number" min="100" value="1000"></label><p class="subtle small" id="amtnote"></p><button class="btn" id="topup">Pay with Paystack</button></div>
-<div class="card"><h3>Balance</h3><div class="stat" style="box-shadow:none"><span>Available</span><strong><span id="wallet2">—</span></strong></div><a class="btn sec" href="/pricing.html">View country prices</a></div></div></section>
+<div class="card"><h3>Balance</h3><div class="stat" style="box-shadow:none"><span>Available</span><strong><span id="wallet2">—</span></strong></div><a class="btn sec" href="#pricing" onclick="show('pricing');loadPrices();return false">View country prices</a></div></div></section>
 
 <section class="view" id="v-connect"><div class="page-h"><h1>Connect your website</h1><p>Use these details to send OTP codes from your own site.</p></div>
 <div class="card"><p><b>Vico OTP URL</b> <span class="subtle small">(call this from your website's server)</span></p><div id="otpurl" class="code">—</div><p><b>Project ID</b> <span class="subtle small">(public)</span></p><div id="project" class="code">—</div>
@@ -71,6 +71,9 @@ Content-Type: application/json
 GET /api/developer/chat/order-123
 X-Vico-API-Key: YOUR_PRIVATE_API_KEY</div></div>
 </section>
+<section class="view" id="v-pricing"><div class="page-h"><h1>Country prices</h1><p>Price of one OTP by SMS for every country. You stay logged in.</p></div>
+<div class="card"><label class="field" style="margin:0 0 14px">Search country<input id="pq" placeholder="e.g. Ghana"></label><p id="pfb" class="subtle small"></p><div id="plist"></div></div>
+<p style="margin-top:16px"><button class="btn sec" type="button" onclick="show('overview')">&larr; Back to Overview</button></p></section>
 <section class="view" id="v-inbox"><div class="page-h"><h1>From Vico</h1><p>Notices and updates sent to your account by the Vico team.</p></div><div class="card"><div style="display:flex;justify-content:flex-end;margin-bottom:8px"><button class="btn sec" id="readall" type="button">Mark all as read</button></div><div id="inboxlist" class="subtle">Loading…</div></div></section>
 <section class="view" id="v-messages"><div class="page-h"><h1>Messages</h1><p>Your most recent sends.</p></div><div class="card"><div id="recent2" class="subtle">None yet.</div></div></section>
 </main>
@@ -167,6 +170,19 @@ $('createWebhook').onclick=async()=>{
   if(r.ok){$('webhookUrl').value='';loadDeveloper();}
 };
 show(location.hash.slice(1)||'overview');if(location.hash==='#developer')loadDeveloper();
+// ----- country prices (inside the dashboard, no logout) -----
+let priceData=null;
+function drawPrices(){if(!priceData)return;const q=$('pq').value.toLowerCase().trim();const el=$('plist');el.textContent='';
+const rows=priceData.countries.filter(c=>c.name.toLowerCase().includes(q)||c.code.toLowerCase()===q);
+if(!rows.length){el.textContent='No listed price for that search. Countries not listed use the default price above.';return;}
+rows.forEach(c=>{const r=document.createElement('div');r.className='row-item';const a=document.createElement('span');a.textContent=c.name+' ('+c.code+')';const b=document.createElement('b');b.textContent=VicoCur.usd(c.usd);r.append(a,b);el.appendChild(r);});}
+async function loadPrices(){if(priceData){drawPrices();return;}try{priceData=await fetch('/api/pricing').then(r=>r.json());
+$('pfb').innerHTML='Price of <b>one OTP</b> by SMS. Email OTP: <b>'+VicoCur.usd(priceData.emailUsd)+'</b> each, the same in every country. Countries not listed: <b>'+VicoCur.usd(priceData.fallbackUsd)+'</b>. Plain notifications: <b>'+VicoCur.usd(priceData.messageUsd)+'</b>.';drawPrices();}catch(e){$('plist').textContent='Could not load prices. Try again.';}}
+$('pq').oninput=drawPrices;
+VicoCur.onChange(()=>{if(priceData){$('pfb').innerHTML='Price of <b>one OTP</b> by SMS. Email OTP: <b>'+VicoCur.usd(priceData.emailUsd)+'</b> each, the same in every country. Countries not listed: <b>'+VicoCur.usd(priceData.fallbackUsd)+'</b>. Plain notifications: <b>'+VicoCur.usd(priceData.messageUsd)+'</b>.';drawPrices();}});
+document.querySelectorAll('.side a[data-v="pricing"]').forEach(a=>a.addEventListener('click',loadPrices));
+if(location.hash==='#pricing')loadPrices();
+
 // ----- inbox: messages from the Vico team -----
 async function loadInbox(){const r=await fetch('/api/notifications',{cache:'no-store'});if(!r.ok)return;const d=await r.json();
 const b=$('inboxbadge');b.hidden=!d.unread;b.textContent=d.unread;
