@@ -555,7 +555,8 @@ async function settlePayment(reference) {
   if (!v.status || !v.data) return { ok: false, error: "Could not verify payment with Paystack." };
   if (v.data.status !== "success") return { ok: false, error: "Payment not completed (" + v.data.status + ")." };
   const expectMinor = Number(payment.charge_minor ?? payment.amount * 100), expectCur = payment.currency || "NGN";
-  if (v.data.amount !== expectMinor || v.data.currency !== expectCur) return { ok: false, error: "Payment amount mismatch." };
+  // requested_amount stays at our price even when Paystack adds its fee on top for the customer.
+  if (Number(v.data.requested_amount ?? v.data.amount) !== expectMinor || v.data.currency !== expectCur) return { ok: false, error: "Payment amount mismatch." };
   const credit = Number(payment.credit_ngn ?? payment.amount);
   await q(
     `WITH p AS (UPDATE payments SET status = 'success', paid_at = now() WHERE reference = $1 AND status <> 'success' RETURNING user_id)
@@ -580,7 +581,7 @@ app.post("/api/wallet/topup", requireLogin, wrap(async (req, res) => {
   }
   const reference = "vico_" + uid();
   let d;
-  try { d = await paystack("POST", "/transaction/initialize", { email: req.user.email, amount: chargeMinor, currency: chargeCur, reference, callback_url: BASE_URL + "/dashboard.html" }); }
+  try { d = await paystack("POST", "/transaction/initialize", { email: req.user.email, amount: chargeMinor, currency: chargeCur, reference, callback_url: BASE_URL + "/recharge.html" }); }
   catch { return res.status(502).json({ error: "Could not reach Paystack. Try again." }); }
   if (!d.status) return res.status(502).json({ error: d.message || "Paystack could not start the payment." });
   await q("INSERT INTO payments (reference, user_id, amount, currency, charge_minor, credit_ngn) VALUES ($1,$2,$3,$4,$5,$6)", [reference, req.user.id, Math.round(creditNgn), chargeCur, chargeMinor, creditNgn]);
@@ -594,6 +595,17 @@ app.get("/api/wallet/verify", requireLogin, wrap(async (req, res) => {
   try { r = await settlePayment(reference); } catch { return res.status(502).json({ error: "Could not verify payment right now." }); }
   const fresh = await getUserBy("id", req.user.id);
   res.status(r.ok ? 200 : 400).json({ ...r, wallet: round4(fresh.wallet) });
+}));
+// Green/red button and recharge page. First re-checks recent unfinished payments, so money is credited
+// even if the Paystack webhook is not set or the customer closed the page before returning.
+app.get("/api/credit", requireLogin, wrap(async (req, res) => {
+  const pending = (await q("SELECT reference FROM payments WHERE user_id = $1 AND status <> 'success' AND created_at > now() - interval '3 days' ORDER BY created_at DESC LIMIT 5", [req.user.id])).rows;
+  for (const p of pending) {
+    try { await settlePayment(p.reference); } catch (e) { console.error("Payment re-check failed:", e.message); }
+  }
+  const user = await getUserBy("id", req.user.id);
+  const free = FREE_ACCOUNTS.includes(user.email);
+  res.set("Cache-Control", "no-store").json({ canSend: free || user.wallet >= priceFor(DEFAULT_COUNTRY).ngn, wallet: round4(user.wallet), freeAccount: free, freeToday: trialStatus(user).freeRemainingToday });
 }));
 // Set this URL in Paystack Dashboard > Settings > API Keys & Webhooks: https://YOUR-VICO-URL/api/paystack/webhook
 app.post("/api/paystack/webhook", wrap(async (req, res) => {

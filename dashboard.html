@@ -1,12 +1,12 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Dashboard - Vico SMS</title><link rel="manifest" href="/manifest.json"><meta name="theme-color" content="#0d9488"><link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png"><link rel="apple-touch-icon" href="/icons/apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Vico SMS"><link rel="stylesheet" href="/style.css"><script src="/app.js" defer></script><script src="/currency.js"></script></head><body>
 <header class="app-top"><button class="burger" id="burger" aria-label="Menu"><span></span></button><a class="brand" href="/dashboard.html"><img src="/icons/icon-192.png" alt="">Vico SMS</a>
-<div class="top-r"><span class="chip"><span id="wtop">0</span></span><div class="avatar" id="avatar">V</div></div></header>
-<aside class="side" id="side"><a data-v="overview"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8M5 10v10h14V10"/></svg>Overview</a><a data-v="inbox"><svg viewBox="0 0 24 24"><path d="M3 6h18v12H3zM3 7l9 7 9-7"/></svg>From Vico <span class="badge paid" id="inboxbadge" hidden>0</span></a><a data-v="setup"><svg viewBox="0 0 24 24"><path d="M6 9a6 6 0 0112 0c0 6 2 7 2 7H4s2-1 2-7M10 20a2 2 0 004 0"/></svg>Notifications</a><a data-v="tokens"><svg viewBox="0 0 24 24"><path d="M15 7a4 4 0 11-3.9 5H3v3h3v-3M7 12h5"/></svg>Test &amp; real tokens</a><a data-v="services"><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/></svg>Services &amp; URLs</a><a data-v="wallet"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="14" rx="3"/><path d="M16 13h2M3 10h18"/></svg>Wallet</a><a data-v="connect"><svg viewBox="0 0 24 24"><path d="M8 8l-4 4 4 4M16 8l4 4-4 4M14 5l-4 14"/></svg>Connect website</a><a data-v="developer"><svg viewBox="0 0 24 24"><path d="M8 8l-4 4 4 4M16 8l4 4-4 4M14 5l-4 14"/></svg>Developer services</a><a data-v="messages"><svg viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>Messages</a><a data-v="pricing"><svg viewBox="0 0 24 24"><path d="M3 3h8l10 10-8 8L3 11z"/><circle cx="7.5" cy="7.5" r="1"/></svg>Country prices</a><hr><a id="logout"><svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4M16 17l5-5-5-5M21 12H9"/></svg>Log out</a></aside><div class="scrim" id="scrim"></div>
+<div class="top-r"><a id="credit" role="status" aria-label="Checking credit" style="width:38px;height:38px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:800;font-size:20px;text-decoration:none;background:#9db3b9">…</a><div class="avatar" id="avatar">V</div></div></header>
+<aside class="side" id="side"><a data-v="overview"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8M5 10v10h14V10"/></svg>Overview</a><a data-v="inbox"><svg viewBox="0 0 24 24"><path d="M3 6h18v12H3zM3 7l9 7 9-7"/></svg>From Vico <span class="badge paid" id="inboxbadge" hidden>0</span></a><a data-v="setup"><svg viewBox="0 0 24 24"><path d="M6 9a6 6 0 0112 0c0 6 2 7 2 7H4s2-1 2-7M10 20a2 2 0 004 0"/></svg>Notifications</a><a data-v="tokens"><svg viewBox="0 0 24 24"><path d="M15 7a4 4 0 11-3.9 5H3v3h3v-3M7 12h5"/></svg>Test &amp; real tokens</a><a data-v="services"><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/></svg>Services &amp; URLs</a><a data-v="wallet" href="/recharge.html"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="14" rx="3"/><path d="M16 13h2M3 10h18"/></svg>Wallet</a><a data-v="connect"><svg viewBox="0 0 24 24"><path d="M8 8l-4 4 4 4M16 8l4 4-4 4M14 5l-4 14"/></svg>Connect website</a><a data-v="developer"><svg viewBox="0 0 24 24"><path d="M8 8l-4 4 4 4M16 8l4 4-4 4M14 5l-4 14"/></svg>Developer services</a><a data-v="messages"><svg viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>Messages</a><a data-v="pricing"><svg viewBox="0 0 24 24"><path d="M3 3h8l10 10-8 8L3 11z"/><circle cx="7.5" cy="7.5" r="1"/></svg>Country prices</a><hr><a id="logout"><svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4M16 17l5-5-5-5M21 12H9"/></svg>Log out</a></aside><div class="scrim" id="scrim"></div>
 <main class="app-main">
 <div id="msg" class="toast">Loading your account…</div>
 
 <section class="view" id="v-overview"><div class="page-h"><h1>Overview</h1><p id="who">Welcome to Vico SMS</p></div>
-<div class="stat-grid"><div class="stat"><span>Trial days remaining</span><strong id="days">—</strong></div><div class="stat"><span>Free messages left today</span><strong id="free">—</strong></div><div class="stat"><span>Wallet balance</span><strong id="wallet">—</strong></div></div>
+<div class="stat-grid"><div class="stat"><span>Trial days remaining</span><strong id="days">—</strong></div><div class="stat"><span>Free messages left today</span><strong id="free">—</strong></div></div>
 <div class="two"><div class="card"><h3>Get started</h3>
 <div class="check"><i>1</i><div><b>Enable notifications</b><br><span class="subtle small">Allow notifications on this browser (your free-trial device).</span></div></div>
 <div class="check"><i>2</i><div><b>Send a test</b><br><span class="subtle small">Make sure a notification reaches you.</span></div></div>
@@ -23,7 +23,7 @@
 <label class="field">Country code<select id="tcountry"></select></label><label class="field">Your test number (without the country code)<input id="tphone" inputmode="numeric" placeholder="8012345678"></label>
 <button class="btn" id="mktest">Create 7-day test token</button><div id="newtok" style="display:none"><p style="margin-top:16px"><b>2. Token</b> <span class="subtle small">(copy now, shown once)</span></p><div class="code" id="newtokval"></div></div></div>
 <div class="card"><h3>Real-time token</h3><p class="subtle small">Works for every country, sends real OTP by SMS and email, charged per OTP from your wallet. Needs a funded wallet (minimum <b id="rmin">1000</b>).</p>
-<button class="btn" id="mkreal">Get real token</button> <a class="btn sec" href="#wallet" onclick="show('wallet')">Proceed to payment</a></div></div>
+<button class="btn" id="mkreal">Get real token</button> <a class="btn sec" href="/recharge.html">Proceed to payment</a></div></div>
 <div class="card" style="margin-top:18px"><h3>Your tokens</h3><div id="toklist" class="subtle">None yet.</div></div></section>
 
 <section class="view" id="v-services"><div class="page-h"><h1>Services &amp; URLs</h1><p>Everything other websites can connect to. Send your token in the <code>X-Vico-Token</code> header.</p></div>
@@ -33,9 +33,7 @@
 <div class="card" style="margin-top:18px"><h3>Chat and QR</h3><div class="code" id="ex-chat"></div></div>
 <div class="card" style="margin-top:18px"><h3>Security checks</h3><div class="code" id="ex-sec"></div></div></section>
 
-<section class="view" id="v-wallet"><div class="page-h"><h1>Wallet</h1><p>Free trial: 10 messages/day for 10 days, to your own device only. After that each message is charged at the country price.</p></div>
-<div class="two"><div class="card"><h3>Add funds</h3><label class="field"><span id="amtlabel">Amount in &#8358; (minimum 100)</span><input id="amount" type="number" min="100" value="1000"></label><p class="subtle small" id="amtnote"></p><button class="btn" id="topup">Pay with Paystack</button></div>
-<div class="card"><h3>Balance</h3><div class="stat" style="box-shadow:none"><span>Available</span><strong><span id="wallet2">—</span></strong></div><a class="btn sec" href="#pricing" onclick="show('pricing');loadPrices();return false">View country prices</a></div></div></section>
+
 
 <section class="view" id="v-connect"><div class="page-h"><h1>Connect your website</h1><p>Use these details to send OTP codes from your own site.</p></div>
 <div class="card"><p><b>Vico OTP URL</b> <span class="subtle small">(call this from your website's server)</span></p><div id="otpurl" class="code">—</div><p><b>Project ID</b> <span class="subtle small">(public)</span></p><div id="project" class="code">—</div>
@@ -93,11 +91,12 @@ $('sdk1').textContent='<script src="'+b+'/sdk.js"><\/script>\nasync function ena
 $('srv1').textContent='const VICO = "'+b+'";\nconst H = { "Content-Type":"application/json", "X-Vico-API-Key": process.env.VICO_API_KEY };\n\n// 1) send code\nconst a = await fetch(VICO+"/api/otp/request",{method:"POST",headers:H,\n  body:JSON.stringify({ subscriptionId, purpose:"sign-in", brand:"YourSite", country:"NG" })}).then(r=>r.json());\n// a.requestId -> keep it for step 2\n\n// 2) verify what the user typed\nconst v = await fetch(VICO+"/api/otp/verify",{method:"POST",headers:H,\n  body:JSON.stringify({ requestId: a.requestId, code: userCode })}).then(r=>r.json());\nif (v.verified) { /* log the user in */ }';}
 function fillRecent(box){box.textContent='';if(!account.recent.length){box.textContent='None yet.';return;}account.recent.forEach(m=>{const d=document.createElement('div');d.className='row-item';const a=document.createElement('span');a.textContent=m.title;const s=document.createElement('small');s.textContent=new Date(m.sentAt).toLocaleString()+' \u2022 '+(m.country||'');const left=document.createElement('div');left.append(a,document.createElement('br'),s);const b=document.createElement('span');b.className='badge'+(m.charged?' paid':'');b.textContent=m.charged?VicoCur.ngn(m.cost):'Free';d.append(left,b);box.appendChild(d);});}
 
-function renderMoney(){if(!account)return;['wallet','wallet2','wtop'].forEach(i=>{const e=$(i);if(e)e.textContent=VicoCur.ngn(account.user.wallet);});
-const usd=VicoCur.get()==='USD',a=$('amount');$('amtlabel').textContent=usd?'Amount in $ (minimum 1)':'Amount in \u20a6 (minimum 100)';a.min=usd?1:100;a.step=usd?'0.01':'1';
-if(a.dataset.cur!==VicoCur.get()){a.value=usd?'5':'1000';a.dataset.cur=VicoCur.get();}
-$('amtnote').textContent=usd&&!account.paystackUsd?'Paystack will charge the naira equivalent at \u20a6'+account.usdToNgn+' per $1.':'';
-if(window.realMin&&$('rmin'))$('rmin').textContent=VicoCur.ngn(window.realMin);}
+function renderMoney(){if(account&&window.realMin&&$('rmin'))$('rmin').textContent=VicoCur.ngn(window.realMin);}
+async function checkCredit(){try{const r=await fetch('/api/credit',{cache:'no-store'});if(!r.ok)return;const d=await r.json(),b=$('credit');
+b.textContent=d.canSend?'\u2713':'\u2715';b.style.background=d.canSend?'#12a36b':'#d9455f';
+const t=d.canSend?'You have credit. Your website can send.':'No credit. Tap to recharge.';b.title=t;b.setAttribute('aria-label',t);
+if(d.canSend)b.removeAttribute('href');else b.href='/recharge.html';}catch(e){}}
+checkCredit();setInterval(checkCredit,30000);
 VicoCur.onChange(()=>{renderMoney();if(account){fillRecent($('recent'));fillRecent($('recent2'));}if(window.loadTokens)loadTokens();});
 async function load(){let r=await fetch('/api/me');if(!r.ok){location.href='/login.html';return}account=await r.json();
 $('days').textContent=account.trial.daysRemaining;$('free').textContent=account.trial.freeRemainingToday;
@@ -110,7 +109,6 @@ function decode(s){let p='='.repeat((4-s.length%4)%4),b=(s+p).replace(/-/g,'+').
 async function enable(){try{if(!('serviceWorker'in navigator)||!('PushManager'in window))throw Error('This browser does not support web push.');let c=await fetch('/api/config').then(r=>r.json());if(!c.pushEnabled)throw Error('Server push is not configured (VAPID keys).');let p=await Notification.requestPermission();if(p!=='granted')throw Error('Notification permission was not granted.');let reg=await navigator.serviceWorker.register('/app-sw.js');await navigator.serviceWorker.ready;let sub=await reg.pushManager.getSubscription()||await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:decode(c.vapidPublicKey)});let r=await fetch('/api/push/subscribe',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({projectId:account.user.projectId,subscription:sub})});let d=await r.json();if(!r.ok)throw Error(d.error);$('pushstate').textContent='Subscribed. Subscription ID: '+d.subscriptionId+(d.trialDevice?' (free-trial device)':'');}catch(e){$('pushstate').textContent=e.message;}}
 $('enable').onclick=enable;
 $('send').onclick=async()=>{let r=await fetch('/api/test-send',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({title:$('title').value,body:$('body').value})});let d=await r.json();await load();$('msg').textContent=r.ok?'Notification sent. '+(d.charged?'Charged from wallet.':'Free trial message used.'):(d.error||'Send failed');};
-$('topup').onclick=async()=>{let r=await fetch('/api/wallet/topup',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({amount:$('amount').value,currency:VicoCur.get()})});let d=await r.json();if(r.ok)location.href=d.url;else $('msg').textContent=d.error;};
 $('regen').onclick=async()=>{if(!confirm('This stops the old key working immediately. Continue?'))return;await fetch('/api/key/regenerate',{method:'POST'});load();};
 $('logout').onclick=async()=>{await fetch('/api/logout',{method:'POST'});location.href='/';};
 
@@ -122,10 +120,10 @@ d.tokens.forEach(t=>{const row=document.createElement('div');row.className='row-
 const days=t.kind==='test'?Math.ceil((new Date(t.expiresAt)-Date.now())/864e5):0;
 const status=t.revoked?'Revoked':t.kind==='test'?(t.expired?'Test OTP expired - proceed to payment':days+' day(s) left'):'Real token';
 left.innerHTML='<span>'+(t.kind==='test'?'Test':'Real')+' \u2022 '+esc(t.country)+(t.testPhone?' \u2022 +'+esc(t.dial)+esc(t.testPhone):'')+'</span><br><small>'+esc(t.hint)+' \u2022 '+esc(status)+' \u2022 '+t.uses+' sends</small>';
-const b=document.createElement('button');b.className='btn sec sm';b.textContent=t.expired?'Pay':'Revoke';b.onclick=async()=>{if(t.expired){show('wallet');return;}await fetch('/api/tokens/'+t.id,{method:'DELETE'});loadTokens();};
+const b=document.createElement('button');b.className='btn sec sm';b.textContent=t.expired?'Pay':'Revoke';b.onclick=async()=>{if(t.expired){location.href='/recharge.html';return;}await fetch('/api/tokens/'+t.id,{method:'DELETE'});loadTokens();};
 row.append(left);if(!t.revoked)row.append(b);box.appendChild(row);});}
 async function loadCountries(){const list=await fetch('/api/countries').then(r=>r.json());$('tcountry').innerHTML=list.map(c=>'<option value="'+c.code+'">'+esc(c.name)+' +'+esc(c.dial)+'</option>').join('');const us=list.find(c=>c.code==='US');if(us)$('tcountry').value='US';}
-function tokMsg(d,ok){$('msg').textContent=ok?'Done.':(d.error||'Failed');if(!ok&&d.payUrl)show('wallet');}
+function tokMsg(d,ok){$('msg').textContent=ok?'Done.':(d.error||'Failed');if(!ok&&d.payUrl)location.href='/recharge.html';}
 $('mktest').onclick=async()=>{const r=await fetch('/api/tokens/test',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({country:$('tcountry').value,phone:$('tphone').value})});const d=await r.json();if(r.ok){$('newtok').style.display='block';$('newtokval').textContent=d.token;}tokMsg(d,r.ok);loadTokens();};
 $('mkreal').onclick=async()=>{const r=await fetch('/api/tokens/real',{method:'POST'});const d=await r.json();if(r.ok){$('newtok').style.display='block';$('newtokval').textContent=d.token;}tokMsg(d,r.ok);loadTokens();};
 async function loadServices(){const s=await fetch('/api/services').then(r=>r.json());$('otpurl').textContent=s.otpUrl;$('u-otp').textContent=s.otpUrl;$('u-chat').textContent=s.chatUrl;$('u-sec').textContent=s.securityUrl;
@@ -199,5 +197,6 @@ $('readall').onclick=async()=>{await fetch('/api/notifications/read',{method:'PO
 document.querySelectorAll('.side a[data-v="inbox"]').forEach(a=>a.addEventListener('click',loadInbox));
 if(location.hash==='#inbox')loadInbox();else setTimeout(loadInbox,0);
 
-(async()=>{const ref=new URLSearchParams(location.search).get('reference');if(ref){const r=await fetch('/api/wallet/verify?reference='+encodeURIComponent(ref));const d=await r.json();history.replaceState({},'','/dashboard.html#wallet');show('wallet');await load();$('msg').textContent=r.ok?'Payment confirmed. Wallet updated.':(d.error||'Could not confirm payment yet.');}else load();})();
+if(location.hash==='#wallet')location.replace('/recharge.html');
+else{const ref=new URLSearchParams(location.search).get('reference');if(ref&&location.hash!=='#developer')location.replace('/recharge.html?reference='+encodeURIComponent(ref));else load();}
 </script></body></html>
